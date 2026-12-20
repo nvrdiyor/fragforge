@@ -151,8 +151,8 @@ def note_auto(project_id: str, cid: str, platform: str, status: str, url: str | 
             continue
         if e.get("status") == "published" or (e.get("status") == "scheduled" and status != "published"):
             continue
-        PQ.set_result(e["id"], name, status, url, "SharkyClips posted it" if status == "published"
-                      else "SharkyClips planned it on the platform", e.get("batch"), by="auto")
+        PQ.set_result(e["id"], name, status, url, "FragForge posted it" if status == "published"
+                      else "FragForge planned it on the platform", e.get("batch"), by="auto")
         n += 1
     return n
 

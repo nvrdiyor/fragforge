@@ -7,20 +7,14 @@ import { useI18n } from "../i18n";
 import { isActive, useJobs } from "../jobs";
 import { href } from "../router";
 import { useToast } from "../toast";
+import { ConfMark, COUNT_CODES, gameReasonLabel } from "../components/GameMarks";
+
+export { gameReasonLabel };
 
 type Box = [number, number, number, number];
 
 // Events too small to matter when calibrating (shown again with the toggle).
 const SMALL = new Set(["lol_assist", "df_assist", "df_revive"]);
-
-/** "Multikill ×3", "Quadra kill · Yasuo" */
-export function gameReasonLabel(t: (k: string) => string, code: string, value?: string | null): string {
-  const base = t(`reason.${code}`);
-  if (!value) return base;
-  if (code === "df_multikill") return `${base} ×${value}`;
-  if (code.startsWith("lol_")) return `${base} · ${value}`;
-  return base;
-}
 
 export function whyText(t: (k: string, v?: Record<string, string | number>) => string, why: string, detected: string | null) {
   const [kind, ...rest] = (why || "").split(":");
@@ -323,6 +317,13 @@ export default function GameDebug({ id }: { id: string }) {
                   {t("game.hide_small")}
                 </label>
               </div>
+              {(gid === "pubg" || gid === "cs2") && (
+                <p className="muted gd-legend">
+                  {t("game.conf_legend")}
+                  <br />
+                  {t("game.nick_tip")}
+                </p>
+              )}
               {counts.length > 0 && (
                 <div className="cand-reasons gd-counts">
                   {counts.map(([code, n]) => (
@@ -343,8 +344,9 @@ export default function GameDebug({ id }: { id: string }) {
                         onClick={() => pick(e)}
                       >
                         <span className="mono">{fmtTime(e.t)}</span>
-                        <span className={`chip${e.strength >= 0.5 ? " chip-game" : ""}`}>
-                          {gameReasonLabel(t, e.code, e.code === "df_multikill" ? e.value : e.champion)}
+                        <span className={`chip${e.strength >= 0.5 ? " chip-game" : ""}${e.confirmed === false ? " chip-guess" : ""}`}>
+                          {gameReasonLabel(t, e.code, COUNT_CODES.has(e.code) ? e.value : e.champion)}
+                          <ConfMark confirmed={e.confirmed} confidence={e.confidence} />
                         </span>
                         <span className="muted gd-src">{e.source.split("+").map((s) => t(`game.src.${s}`)).join(" + ")}</span>
                       </button>

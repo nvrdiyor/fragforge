@@ -1161,7 +1161,7 @@ function Sketch({ kind }: { kind: (typeof STEPS)[number]["sketch"] }) {
         </text>
         {field(72, t("ytc.ill.project_name"))}
         <text x="30" y="84.5" className="sk-val">
-          SharkyClips
+          FragForge
         </text>
         {hot(24, 104, 70, t("ytc.ill.create"))}
       </>
@@ -1193,7 +1193,7 @@ function Sketch({ kind }: { kind: (typeof STEPS)[number]["sketch"] }) {
         </text>
         {field(66, t("ytc.ill.app_name"), 120)}
         <text x="30" y="78.5" className="sk-val">
-          SharkyClips
+          FragForge
         </text>
         {field(102, t("ytc.ill.test_users"), 120)}
         <text x="30" y="114.5" className="sk-val">

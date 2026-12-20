@@ -19,7 +19,7 @@ SharkyClips only gets everything ready; Claude in Chrome (or you) does the uploa
 1.2.41: the Instagram accounts, the brand hashtag and the time zone are settings (generic
 defaults: no account, no brand tag, this computer's time zone), not code.
 
-<root> is ~/SharkyClips (setting "root", env SHARKYCLIPS_QUEUE_HOME for tests and portable use).
+<root> is ~/FragForge, or an existing ~/SharkyClips (setting "root", env SHARKYCLIPS_QUEUE_HOME for tests and portable use).
 
 1.2.50: no browser automation on Meta. The uploader's briefs (CHROME.md, the check brief) leave
 Instagram / Meta Business Suite out entirely: Instagram posts are posted by hand from the
@@ -354,7 +354,11 @@ def cap(platform: str, s: dict | None = None) -> int:
 def root() -> Path:
     env = os.environ.get("SHARKYCLIPS_QUEUE_HOME")
     custom = env or (config.get("pubqueue") or {}).get("root")
-    return Path(custom).expanduser() if custom else Path.home() / "SharkyClips"
+    if custom:
+        return Path(custom).expanduser()
+    from .easy import brand_folder  # ~/FragForge (an existing ~/SharkyClips keeps being used)
+
+    return brand_folder(Path.home())
 
 
 def queue_root() -> Path:
@@ -687,7 +691,7 @@ def chrome_brief(folder: Path, data: dict) -> str:
     """The uploader's instructions (Claude in Chrome): what to post where and what to answer."""
     tz = _tz_words()
     _META_RULE = META_RULE  # noqa: N806 - the brief's wording
-    return f"""# SharkyClips publish queue: {data['batch']}
+    return f"""# FragForge publish queue: {data['batch']}
 
 Folder: `{folder}`
 Every clip is a 9:16 MP4 under 10 MB. Times carry their UTC offset ({tz}).
@@ -703,7 +707,7 @@ TikTok only):
 4. Skip platforms whose status is `skipped_duplicate`.
 
 When done, answer with this JSON only (one line per clip and platform), then paste it into
-SharkyClips → Publish queue → "Import status":
+FragForge → Publish queue → "Import status":
 
 ```json
 {{"batch": "{data['batch']}", "results": [
@@ -934,9 +938,9 @@ def replan(keys: list[dict] | None = None, now: datetime | None = None) -> list[
         return [view(e, now) for e in todo]
 
 
-VERIFY = """# SharkyClips: check these posts
+VERIFY = """# FragForge: check these posts
 
-These posts were planned, but SharkyClips never got a report. Please look them up, without
+These posts were planned, but FragForge never got a report. Please look them up, without
 changing anything:
 
 - TikTok: TikTok Studio -> Posts (also the "Scheduled" tab)
@@ -946,7 +950,7 @@ changing anything:
 
 {lines}
 
-Answer with this JSON only, one line per post above, then paste it into SharkyClips ->
+Answer with this JSON only, one line per post above, then paste it into FragForge ->
 Publish queue -> "Import status":
 
 ```json

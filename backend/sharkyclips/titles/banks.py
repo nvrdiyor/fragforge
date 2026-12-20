@@ -25,7 +25,7 @@ from pathlib import Path
 from .. import config
 
 BANKS_DIR = Path(__file__).resolve().parent / "game_banks"
-BUILTIN = ("lol", "delta_force", "cs2", "valorant", "generic")
+BUILTIN = ("pubg", "cs2", "lol", "delta_force", "valorant", "generic")
 GENERIC = "generic"
 CHOICES = ("auto",) + BUILTIN
 BANK_VERSION = 1
@@ -360,8 +360,8 @@ def clip_facts(bank: dict, c: dict, transcript: dict | None) -> dict:
     by_name = {norm(t): (t, k) for t, k in all_terms(bank)}
     for r in sorted(c.get("reasons") or [], key=lambda r: r.get("t", 0)):
         code = r.get("code", "")
-        if code in evs:
-            add_event(code, r.get("value") if code.endswith("multikill") else None)
+        if code in evs and r.get("confirmed") is not False:  # FragForge: a guess never names the event
+            add_event(code, r.get("value") if code.endswith(("multikill", "_ace")) else None)
         v = r.get("value")
         if isinstance(v, str) and norm(v) in by_name:  # "Quadra kill with Yasuo"
             add_term(*by_name[norm(v)])

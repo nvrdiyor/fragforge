@@ -27,7 +27,7 @@ from pathlib import Path
 from .procs import no_window
 
 MAGIC = "sharkyclips-secret-v1"
-KEYCHAIN_SERVICE = "SharkyClips"
+KEYCHAIN_SERVICE = "SharkyClips"  # stored secrets: an internal name, kept so saved logins still work
 
 
 class SecretError(Exception):

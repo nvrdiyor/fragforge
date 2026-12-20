@@ -747,7 +747,7 @@ def api_create(body: dict, request: Request) -> dict:
         check_public_url(source)  # 1.2.52: SSRF (also checked again in ingest)
     if not is_url(source):
         if not A._is_local(request):
-            raise SharkyClipsError("Local file paths only work on the computer running SharkyClips.",
+            raise SharkyClipsError("Local file paths only work on the computer running FragForge.",
                                    "Drop the file instead.")
         if not Path(source).expanduser().is_file():
             raise SharkyClipsError(f"File not found: {source}")

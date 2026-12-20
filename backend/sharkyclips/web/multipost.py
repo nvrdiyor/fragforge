@@ -835,7 +835,7 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
         import requests
 
         if isinstance(exc, (requests.ConnectionError, requests.Timeout)):
-            e = PF.PlatformError("The connection dropped.", "SharkyClips tries again by itself.", platform,
+            e = PF.PlatformError("The connection dropped.", "FragForge tries again by itself.", platform,
                                  "network", "transient", 60.0)
             _failed(project, cid, platform, e)
             raise e from exc
@@ -1071,7 +1071,7 @@ def _run_reels(project: Project, cid: str, file: Path, rec: dict, job: Job | Non
         if st in ("ERROR", "EXPIRED"):
             PF.record(project, cid, "reels", container_id=None, bytes_sent=False, publish_sent=False)
             raise PF.PlatformError("Instagram couldn't process the video.",
-                                   "Reels need MP4 H.264, 3 s to 15 min. SharkyClips tries again with a fresh upload.",
+                                   "Reels need MP4 H.264, 3 s to 15 min. FragForge tries again with a fresh upload.",
                                    "reels", st, "transient", 60.0)
         if time.time() > end:
             PF.record(project, cid, "reels", status="processing", checked_at=time.time())
@@ -1364,7 +1364,7 @@ def unplan(project: Project, cid: str, platform: str) -> dict:
         raise SharkyClipsError("This post isn't planned.")
     if rec.get("remote"):
         raise SharkyClipsError("This post is planned in TikTok Studio.",
-                               "Delete it there (TikTok Studio > Posts > Scheduled); SharkyClips sees it at the next check.")
+                               "Delete it there (TikTok Studio > Posts > Scheduled); FragForge sees it at the next check.")
     PF.record(project, cid, platform, status="idle", publish_at=None)
     return clip_states(project, cid)
 
@@ -1855,7 +1855,7 @@ def api_account_disconnect(platform: str) -> dict:
 @router.post("/api/platforms/reels/oauth")
 def api_ig_oauth(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Connect Instagram on the computer running SharkyClips.")
+        raise SharkyClipsError("Connect Instagram on the computer running FragForge.")
     port = request.url.port or 8000
     url = PF.ig_start(str(body.get("app_id") or ""), str(body.get("app_secret") or ""), port,
                       str(body.get("redirect") or "") or None)
@@ -1889,10 +1889,10 @@ def api_ig_callback(code: str = "", state: str = "", error: str = "", error_desc
         except SharkyClipsError as exc:
             msg, ok = f"{exc.message} {exc.hint or ''}", False
     color = "#2e9e6a" if ok else "#c0392b"
-    return HTMLResponse(f"<!doctype html><meta charset='utf-8'><title>SharkyClips</title>"
+    return HTMLResponse(f"<!doctype html><meta charset='utf-8'><title>FragForge</title>"
                         f"<body style='font-family:system-ui;background:#0e1a33;color:#fff;display:grid;place-items:center;height:100vh;margin:0'>"
                         f"<div style='max-width:460px;text-align:center'><h1 style='color:{color}'>{'✓' if ok else '!'}</h1>"
-                        f"<p>{html.escape(msg)}</p><p><a style='color:#d9b56a' href='/#/settings'>SharkyClips</a></p></div>")
+                        f"<p>{html.escape(msg)}</p><p><a style='color:#d9b56a' href='/#/settings'>FragForge</a></p></div>")
 
 
 # ===================================================================== 1.2.42: TikTok Studio login
@@ -1921,7 +1921,7 @@ def _after_login(d: dict) -> None:
 
 def _local_only(request: Request) -> None:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can open the TikTok window.")
+        raise SharkyClipsError("Only the computer running FragForge can open the TikTok window.")
 
 
 @router.get("/api/accounts/tiktok/browser")

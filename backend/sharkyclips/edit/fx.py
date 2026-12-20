@@ -43,11 +43,18 @@ REPLAY_CODES = {
     "lol_dragon_steal": 78, "df_multikill": 76, "lol_ace": 70, "lol_shutdown": 62, "lol_doublekill": 60,
     "marker": 58, "df_revenge": 52, "lol_first_blood": 50, "df_kill": 44, "lol_kill": 42,
     "loudness_spike": 30, "shouting": 26, "scream": 26, "cheering": 24,
+    # FragForge
+    "cs2_ace": 98, "pubg_chicken_dinner": 92, "cs2_clutch": 84, "pubg_multikill": 76, "cs2_multikill": 76,
+    "cs2_match_win": 56, "pubg_headshot": 50, "cs2_headshot": 50, "pubg_kill": 44, "cs2_kill": 44,
+    "pubg_knock": 36,
 }
+COUNT_CODES = ("df_multikill", "pubg_multikill", "cs2_multikill", "cs2_ace", "cs2_clutch")
 FUNNY_CODES = {"laughter": 1.0, "keyword": 0.6}
-FAIL_CODES = {"df_death": 1.0, "lol_death": 1.0, "df_extract_failed": 0.9, "lol_defeat": 0.7}
+FAIL_CODES = {"df_death": 1.0, "lol_death": 1.0, "df_extract_failed": 0.9, "lol_defeat": 0.7,
+              "pubg_death": 1.0, "cs2_death": 1.0, "cs2_match_loss": 0.7}
 
 FALLBACK_CAPTIONS = {
+    "uz": ["QANDAY?!", "bruh", "BOʻLISHI MUMKIN EMAS", "aka…"],
     "en": ["bruh", "NO WAY", "WHAT?!", "bro…"],
     "tr": ["NASIL?!", "bruh", "YOK ARTIK", "kanka…"],
     "de": ["WIE?!", "bruh", "NIEMALS", "Alter…"],
@@ -134,12 +141,14 @@ def replay_event(cand: dict, plan) -> dict | None:
         pri = REPLAY_CODES.get(code)
         if pri is None or not (plan.start + 0.8 <= t <= plan.end) or plan.to_out(t) is None:
             continue
-        if code == "df_multikill":
+        if code in COUNT_CODES:
             try:
                 pri += min(20, 5 * int(str(r.get("value") or "2").split()[0]))
             except ValueError:
                 pass
         score = pri + 10 * float(r.get("strength") or 0.5)
+        if r.get("confirmed") is False:  # a guess gets a replay only when nothing confirmed is there
+            score -= 40
         if best is None or score > best["score"]:
             best = {"t": t, "code": code, "score": score}
     return best
@@ -331,7 +340,7 @@ def _caption_path(project):
 
 CAPTION_VERSION = 3  # bump when the prompt changes (cached captions are written again)
 MAX_WORDS, MAX_CHARS = 3, 18
-EXAMPLES = {"en": "NO WAY, bruh, WHAT?!, ABSOLUTE CINEMA", "tr": "NASIL?!, YOK ARTIK, EFSANE, bruh",
+EXAMPLES = {"uz": "QANDAY?!, BOʻLISHI MUMKIN EMAS, QOYIL, bruh", "en": "NO WAY, bruh, WHAT?!, ABSOLUTE CINEMA", "tr": "NASIL?!, YOK ARTIK, EFSANE, bruh",
             "de": "WAS?!, ALTER, KRANK, bruh", "hu": "MI?!, NEM HISZEM, BRUTÁL, bruh",
             "ru": "ЧТО?!, ЖЕСТЬ, НЕ МОЖЕТ БЫТЬ, брух", "ar": "ماذا؟!, مستحيل, أسطوري", "zh": "啊？！, 离谱, 绝了, 不是吧"}
 

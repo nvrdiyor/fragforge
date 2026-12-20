@@ -209,9 +209,10 @@ def fallback_chain(plan: BackendPlan, hw: HardwareInfo) -> list[BackendPlan]:
         half = max(1, plan.batch_size // 2)
         if plan.compute_type == "float16":
             chain.append(replace(plan, compute_type="int8_float16", batch_size=half))
+        small = "int8_float32" if plan.compute_type == "int8_float32" else "int8_float16"  # GTX 10xx stays int8
         m = MODEL_FALLBACK.get(plan.model)
         while m:
-            chain.append(replace(plan, model=m, compute_type="int8_float16", batch_size=half))
+            chain.append(replace(plan, model=m, compute_type=small, batch_size=half))
             m = MODEL_FALLBACK.get(m)
         chain.append(hardware.cpu_plan(hw, warning="GPU could not run Whisper - using CPU."))
     else:
@@ -226,7 +227,10 @@ def fallback_chain(plan: BackendPlan, hw: HardwareInfo) -> list[BackendPlan]:
 WHISPER_VRAM_MB = {("large-v3", "float16"): 4300, ("large-v3", "int8_float16"): 2500,
                    ("large-v3-turbo", "float16"): 2600, ("large-v3-turbo", "int8_float16"): 1500,
                    ("medium", "float16"): 2400, ("medium", "int8_float16"): 1300,
-                   ("small", "float16"): 1000, ("small", "int8_float16"): 700}
+                   ("small", "float16"): 1000, ("small", "int8_float16"): 700,
+                   # FragForge: GTX 10xx (int8 weights, float32 work memory) - estimated, not measured
+                   ("large-v3", "int8_float32"): 3200, ("large-v3-turbo", "int8_float32"): 2000,
+                   ("medium", "int8_float32"): 1800, ("small", "int8_float32"): 950}
 
 
 def _vram_need(p: BackendPlan) -> float:
@@ -244,7 +248,7 @@ def fit_to_budget(plan: BackendPlan, hw: HardwareInfo, budget_mb: float | None,
     for cand in fallback_chain(plan, hw)[1:]:
         if cand.device == "cpu":
             return replace(cand, cpu_threads=cpu_threads or cand.cpu_threads,
-                           warning=f"Only {budget_mb:.0f} MB of GPU memory is free for SharkyClips "
+                           warning=f"Only {budget_mb:.0f} MB of GPU memory is free for FragForge "
                                    "(other apps use the rest) - transcribing on the CPU.")
         if _vram_need(cand) <= budget_mb:
             return replace(cand, reason=f"{plan.reason}; {cand.model} {cand.compute_type} fits the "
@@ -358,7 +362,8 @@ def load_whisper(model: str = "auto"):
                                 force_cpu=bool(cfg.get("force_cpu")), force_cpu_reason=cfg.get("force_cpu_reason"))
     if check and plan.device in ("cuda", "mlx") and (hw.best_nvidia is None or hw.best_nvidia.vram_gb >= 6):
         compute = plan.compute_type if plan.device == "mlx" else (
-            "float16" if hw.best_nvidia and hw.best_nvidia.vram_gb >= 8 else "int8_float16")
+            "int8_float32" if plan.compute_type == "int8_float32"  # GTX 10xx: no fast FP16
+            else "float16" if hw.best_nvidia and hw.best_nvidia.vram_gb >= 8 else "int8_float16")
         plan = replace(plan, model="large-v3", compute_type=compute, batch_size=1,
                        reason=plan.reason + "; swear check -> large-v3")
     if plan.device == "cuda":
@@ -635,6 +640,6 @@ def _assemble(project: Project, cache: Path, chunks: list, lang: str, model: str
 def summary_line(t: dict) -> str:
     rtf = t["timing"].get("realtime_factor")
     return (f"segments: {t['stats']['segments']}, words: {t['stats']['words']}, language="
-            f"{t['language']} ({t.get('language_name') or 'not in SharkyClips list'}), "
+            f"{t['language']} ({t.get('language_name') or 'not in FragForge list'}), "
             f"{fmt_time(t['duration'])} of audio in {fmt_time(t['timing']['compute_seconds'])}"
             + (f" ({rtf}x realtime)" if rtf else ""))

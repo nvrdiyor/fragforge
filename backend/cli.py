@@ -28,7 +28,7 @@ import time
 from pathlib import Path
 
 if sys.version_info < (3, 11):
-    sys.exit(f"SharkyClips needs Python 3.11 or newer (you have {sys.version.split()[0]}).\n"
+    sys.exit(f"FragForge needs Python 3.11 or newer (you have {sys.version.split()[0]}).\n"
              "Windows: winget install --id Python.Python.3.12 -e\n"
              "macOS:   brew install python@3.12")
 
@@ -115,7 +115,7 @@ def cmd_transcribe(args) -> int:
     console.print(f"Transcript: {project.transcript_path}")
     if transcript.get("language") and not transcript.get("language_supported"):
         console.print(f"[yellow]Detected language '{transcript['language']}' isn't one of "
-                      f"SharkyClips's languages ({', '.join(languages.codes())}); later steps may "
+                      f"FragForge's languages ({', '.join(languages.codes())}); later steps may "
                       "not fully support it.[/]")
     return 0
 
@@ -561,7 +561,7 @@ def cmd_lan_pin(args) -> int:
 
     if args.clear:
         lanauth.clear_secret()
-        console.print("Access PIN removed. In --lan mode anyone on your network can use SharkyClips.")
+        console.print("Access PIN removed. In --lan mode anyone on your network can use FragForge.")
         return 0
     first = getpass.getpass(f"New PIN or password ({lanauth.MIN_LEN}+ characters): ")
     if getpass.getpass("Repeat it: ") != first:
@@ -588,7 +588,7 @@ def cmd_serve(args) -> int:
         port, version = _wait_for_running(instance.running() or {})
         if version:  # it runs (maybe it just restarted): open it
             url = f"http://localhost:{port}"
-            console.print(f"SharkyClips {version} is already running: [cyan]{url}[/]")
+            console.print(f"FragForge {version} is already running: [cyan]{url}[/]")
             _restart_if_outdated(port, version)
             if not args.no_browser:
                 import webbrowser
@@ -602,18 +602,18 @@ def cmd_serve(args) -> int:
             # Still held, still silent (1.2.49: a supervisor waiting for a server stuck while
             # exiting with Whisper on the GPU): end that SharkyClips and start fresh.
             if instance.take_over(instance.running() or {}):
-                console.print("[yellow]Ended a SharkyClips that had stopped responding.[/]")
+                console.print("[yellow]Ended a FragForge that had stopped responding.[/]")
             lock = instance.acquire(wait=5.0)
         if lock is None:
-            raise SharkyClipsError("Another SharkyClips is still starting or not responding.",
+            raise SharkyClipsError("Another FragForge is still starting or not responding.",
                                    "Wait a moment and open it again. If it keeps happening, quit "
-                                   "SharkyClips from the tray icon (or restart the computer).")
+                                   "FragForge from the tray icon (or restart the computer).")
     try:
         instance.note(args.port)
         instance.clear_exit()
         left = instance.clean_orphans()  # web servers of a supervisor that died / hung
         if left:
-            console.print(f"[yellow]Ended {len(left)} left-over SharkyClips server process(es).[/]")
+            console.print(f"[yellow]Ended {len(left)} left-over FragForge server process(es).[/]")
         return _serve_locked(args, RESTART_CODE)
     finally:
         instance.release(lock)
@@ -626,9 +626,9 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
     running = _sharkyclips_version_at(args.port)
     if running:
         if _restart_if_outdated(args.port, running):
-            console.print(f"[green]Restarted the running SharkyClips {running} as {__version__}.[/]")
+            console.print(f"[green]Restarted the running FragForge {running} as {__version__}.[/]")
             running = __version__
-        console.print(f"SharkyClips {running} is already running: [cyan]{local_url}[/]")
+        console.print(f"FragForge {running} is already running: [cyan]{local_url}[/]")
         if not args.no_browser:
             import webbrowser
 
@@ -641,7 +641,7 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
     _ensure_frontend()
 
     lan_url = ""
-    console.print(f"[bold]SharkyClips {__version__}[/] web UI: [cyan]{local_url}[/]")
+    console.print(f"[bold]FragForge {__version__}[/] web UI: [cyan]{local_url}[/]")
     if args.lan:
         ip = _lan_ip()
         if ip:
@@ -653,7 +653,7 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
                 console.print("[dim]Other devices log in with your access PIN. Windows may ask to allow "
                               "Python through the firewall: allow it for private networks.[/]")
             else:
-                console.print("[yellow]No access PIN set: other devices can't use SharkyClips until you set one.[/] "
+                console.print("[yellow]No access PIN set: other devices can't use FragForge until you set one.[/] "
                               "Set one in Settings > Network access, or run [bold]python cli.py lan-pin[/].")
                 console.print("[dim]Windows may ask to allow Python through the firewall: allow it for "
                               "private networks.[/]")
@@ -711,16 +711,16 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
                     proc.kill()
                 if posix:
                     _signal_group(proc.pid, "SIGKILL")
-                console.print("SharkyClips stopped.")
+                console.print("FragForge stopped.")
                 return 0
             if posix:
                 _signal_group(proc.pid, "SIGKILL")  # leftovers of a crashed server
             if state["quit"]:
-                console.print("SharkyClips stopped.")
+                console.print("FragForge stopped.")
                 return 0
             if rc != RESTART_CODE:
                 return rc
-            console.print("[green]SharkyClips was updated.[/] Restarting ...")
+            console.print("[green]FragForge was updated.[/] Restarting ...")
             for _ in range(50):  # wait until the old server has released the port
                 if _port_free(args.port):
                     break
@@ -809,13 +809,13 @@ def _quit_server(port: int, proc) -> None:
 
 
 _LAUNCH_TEXT = {
-    "tr": {"running": "SharkyClips çalışıyor: {url}",
-           "already": "SharkyClips zaten açık, tarayıcıda açılıyor: {url}",
-           "stop": "Bu pencere açık kaldığı sürece SharkyClips çalışır. Kapatmak için pencereyi kapatın "
+    "tr": {"running": "FragForge çalışıyor: {url}",
+           "already": "FragForge zaten açık, tarayıcıda açılıyor: {url}",
+           "stop": "Bu pencere açık kaldığı sürece FragForge çalışır. Kapatmak için pencereyi kapatın "
                    "(veya Ctrl+C)."},
-    "en": {"running": "SharkyClips is running: {url}",
-           "already": "SharkyClips is already running, opening it in your browser: {url}",
-           "stop": "SharkyClips runs while this window is open. Close the window (or press Ctrl+C) to stop it."},
+    "en": {"running": "FragForge is running: {url}",
+           "already": "FragForge is already running, opening it in your browser: {url}",
+           "stop": "FragForge runs while this window is open. Close the window (or press Ctrl+C) to stop it."},
 }
 
 
@@ -840,8 +840,8 @@ def _migrate_windows_shortcuts() -> None:
     script = (
         "$sh = New-Object -ComObject WScript.Shell; "
         "foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { "
-        "$p = Join-Path $d 'SharkyClips.lnk'; if (-not (Test-Path $p)) { continue }; "
-        "$s = $sh.CreateShortcut($p); if ($s.TargetPath -notlike '*SharkyClips.bat') { continue }; "
+        "$p = Join-Path $d 'FragForge.lnk'; if (-not (Test-Path $p)) { continue }; "
+        "$s = $sh.CreateShortcut($p); if ($s.TargetPath -notlike '*FragForge.bat') { continue }; "
         # 1.2.52: paths go in as environment variables, never pasted into the script (a ' in a
         # folder name can't end the string and run something)
         "$s.TargetPath = $env:SC_PYW; $s.Arguments = '\"' + $env:SC_CLI + '\" launch --tray'; "
@@ -893,8 +893,8 @@ def cmd_launch(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="sharkyclips",
-                                description=f"SharkyClips {__version__} - local stream & video highlight clipper")
-    p.add_argument("--version", action="version", version=f"SharkyClips {__version__}")
+                                description=f"FragForge {__version__} - local stream & video highlight clipper")
+    p.add_argument("--version", action="version", version=f"FragForge {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
     d = sub.add_parser("doctor", help="check dependencies, GPU and run a real smoke test")
@@ -975,7 +975,7 @@ def build_parser() -> argparse.ArgumentParser:
     lp.add_argument("--clear", action="store_true", help="remove the PIN")
     lp.set_defaults(func=cmd_lan_pin)
 
-    la = sub.add_parser("launch", help="open SharkyClips (what the desktop shortcut runs): reuses a running "
+    la = sub.add_parser("launch", help="open FragForge (what the desktop shortcut runs): reuses a running "
                                        "server or starts one on a free port")
     la.add_argument("--tray", action="store_true", help="show a tray icon (automatic without a console)")
     la.set_defaults(func=cmd_launch)

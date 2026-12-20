@@ -366,7 +366,7 @@ def _writable(prof: Path) -> None:
         probe.write_text("ok", encoding="utf-8")
         probe.unlink()
     except OSError as exc:
-        raise Blocked("no_browser", "SharkyClips can't write to its TikTok browser folder.",
+        raise Blocked("no_browser", "FragForge can't write to its TikTok browser folder.",
                       f"{prof}: {exc}") from exc
 
 
@@ -390,7 +390,7 @@ def prepare_profile(for_login: bool = False) -> dict:
         if reason:
             shutil.rmtree(prof, ignore_errors=True)
             if prof.exists():
-                raise Blocked("no_browser", "SharkyClips couldn't clear its old TikTok browser folder.",
+                raise Blocked("no_browser", "FragForge couldn't clear its old TikTok browser folder.",
                               f"Close every Chrome window, then try again ({prof}).")
             _save(channel=None, logged_in=False)
             report["reset"] = reason
@@ -660,8 +660,8 @@ def _shot(page, shots_dir: Path | None, tag: str, reason: str) -> str | None:
 _WORDS = {
     "captcha": "TikTok asked for a CAPTCHA.",
     "verify": "TikTok asked for a verification.",
-    "login": "TikTok logged SharkyClips out.",
-    "unknown": "TikTok Studio showed a screen SharkyClips doesn't know.",
+    "login": "TikTok logged FragForge out.",
+    "unknown": "TikTok Studio showed a screen FragForge doesn't know.",
     "ui_changed": "TikTok Studio looks different than expected.",
     "upload_failed": "TikTok Studio couldn't upload the video.",
     "error": "The TikTok Studio window ran into a problem.",
@@ -671,8 +671,8 @@ _WORDS = {
 def _stop(page, shots_dir, tag: str, reason: str, step: str, submitted: bool = False, detail: str = "") -> Blocked:
     shot = _shot(page, shots_dir, tag, reason)
     msg = _WORDS.get(reason, "TikTok Studio stopped the post.") + (f" ({step})" if step else "")
-    hint = {"captcha": "SharkyClips never solves CAPTCHAs: the clip is ready for you to post by hand.",
-            "verify": "Open TikTok in the SharkyClips window (Settings > Accounts > TikTok) and finish the check.",
+    hint = {"captcha": "FragForge never solves CAPTCHAs: the clip is ready for you to post by hand.",
+            "verify": "Open TikTok in the FragForge window (Settings > Accounts > TikTok) and finish the check.",
             "login": "Settings > Accounts > TikTok > Log in to TikTok.",
             }.get(reason, "The clip is ready for you to post by hand. Detail: " + detail[:160] if detail else
                   "The clip is ready for you to post by hand.")

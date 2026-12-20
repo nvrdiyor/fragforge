@@ -49,13 +49,18 @@ import { useToast } from "../toast";
 import { effectiveRange, renderRange, typing, useHistory, useLiveBleeps, usePlan, usePreviewPlayback } from "../editing";
 import { FinalPreview, PlatformOverlay, PlatformTabs, type PlatformView } from "../components/PreviewExtras";
 import HookTestDialog from "../components/HookTest";
-import { gameReasonLabel, whyText } from "./GameDebug";
+import { whyText } from "./GameDebug";
+import { ConfMark, COUNT_CODES, GAME_CODE, gameReasonLabel } from "../components/GameMarks";
 import { DubSwitch } from "../components/MyVoice";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
 
 const MODES: Mode[] = ["gaming", "study", "music"];
-const GAME_NAMES: Record<GameId, string> = { delta_force: "Delta Force", lol: "League of Legends" };
-const GAME_CODE = /^(lol|df)_/;
+const GAME_NAMES: Record<GameId, string> = {
+  pubg: "PUBG: Battlegrounds",
+  cs2: "Counter-Strike 2",
+  delta_force: "Delta Force",
+  lol: "League of Legends",
+};
 const SUBS: SubtitleStyle[] = ["bold", "karaoke", "speakers", "clean", "minimal", "none"];
 const LAYOUTS: Layout[] = ["auto", "split", "fit", "crop"];
 type HookMode = "off" | "text" | "flash" | "both";
@@ -93,6 +98,9 @@ function CandidateRow({
   const { t, num } = useI18n();
   const codes = [...new Set(c.reasons.map((r) => r.code))].slice(0, 4);
   const valueOf = (code: string) => c.reasons.find((r) => r.code === code && r.value)?.value;
+  // FragForge: the strongest reading of a game event says if it was confirmed or a guess
+  const bestOf = (code: string) =>
+    c.reasons.filter((r) => r.code === code).sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))[0];
   const title = c.publish.titles[0] || c.text;
   const cal = c.publish.calibrated ?? null;
   const viral = c.publish.available && c.publish.viral_score != null ? cal?.score ?? c.publish.viral_score : null;
@@ -162,9 +170,10 @@ function CandidateRow({
           {codes.map((code) => (
             <span
               key={code}
-              className={`chip${code === "chat_spike" ? " chip-gold" : ""}${GAME_CODE.test(code) ? " chip-game" : ""}`}
+              className={`chip${code === "chat_spike" ? " chip-gold" : ""}${GAME_CODE.test(code) ? " chip-game" : ""}${bestOf(code)?.confirmed === false ? " chip-guess" : ""}`}
             >
-              {GAME_CODE.test(code) ? gameReasonLabel(t, code, code === "df_multikill" ? valueOf(code) : null) : t(`reason.${code}`)}
+              {GAME_CODE.test(code) ? gameReasonLabel(t, code, COUNT_CODES.has(code) ? valueOf(code) : null) : t(`reason.${code}`)}
+              {GAME_CODE.test(code) && <ConfMark confirmed={bestOf(code)?.confirmed} confidence={bestOf(code)?.confidence} />}
               {code === "chat_spike" && chatSpike && <span className="mono"> {fmtRatio(chatSpike, num)}</span>}
             </span>
           ))}
@@ -947,6 +956,8 @@ export default function ProjectPage({ id }: { id: string }) {
                   <option value="auto">
                     {project.game.detected ? t("game.auto_detected", { name: GAME_NAMES[project.game.detected] }) : t("game.auto_none")}
                   </option>
+                  <option value="pubg">{GAME_NAMES.pubg}</option>
+                  <option value="cs2">{GAME_NAMES.cs2}</option>
                   <option value="delta_force">{GAME_NAMES.delta_force}</option>
                   <option value="lol">{GAME_NAMES.lol}</option>
                   <option value="other">{t("game.other")}</option>

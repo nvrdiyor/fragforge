@@ -3,7 +3,7 @@ import { api, type HardwareCheck, type PerfMode, type YoutubeStatus } from "../a
 import { useAppState } from "../appstate";
 import { UI_LANGUAGES, useI18n } from "../i18n";
 import { chooseLanguage } from "../meta";
-import { SharkLogo } from "./Brand";
+import { FragForgeLogo } from "./Brand";
 import { Icon } from "./Icons";
 import { ChannelPicker, ConnectYoutube, NoChannel, hideImg } from "./YoutubeConnect";
 
@@ -63,7 +63,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     <div className="welcome" role="dialog" aria-modal="true" aria-labelledby="onb-title">
       <div className="welcome-card">
         <div className="welcome-top">
-          <SharkLogo className="welcome-logo" />
+          <FragForgeLogo animated className="welcome-logo" />
           <ol className="welcome-steps" aria-label={t("onb.progress", { i: step + 1, n: steps.length })}>
             {steps.map((s, i) => (
               <li key={s} className={i === step ? "on" : i < step ? "done" : ""} aria-current={i === step ? "step" : undefined}>

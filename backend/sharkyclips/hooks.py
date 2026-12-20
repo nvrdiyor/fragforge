@@ -103,7 +103,7 @@ def features(project: Project, cand: dict, ranges: list[tuple[float, float]], cl
     react = {"laughter", "scream", "shouting", "cheering", "loudness_spike", "keyword"}
     codes = {str(r.get("code")) for r in cand.get("reasons") or []
              if any(a - 0.3 <= float(r.get("t", -9)) <= b + 0.3 for a, b in ranges)}
-    f["emotion_events"] = sorted(c for c in codes if c in react or c.startswith(("df_", "lol_")))
+    f["emotion_events"] = sorted(c for c in codes if c in react or c.startswith(("df_", "lol_", "pubg_", "cs2_")))
     return f
 
 

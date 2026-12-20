@@ -56,7 +56,7 @@ class LanGuard:
                 await send({"type": "websocket.close", "code": 1008})
                 return
             if not lanauth.enabled():
-                res = JSONResponse({"error": "Set an access PIN on the computer running SharkyClips first.",
+                res = JSONResponse({"error": "Set an access PIN on the computer running FragForge first.",
                                     "code": "pin_required", "hint": "Settings > Other devices > Set PIN."},
                                    status_code=403)
             else:
@@ -77,7 +77,7 @@ def _status(request: Request) -> dict:
 
 def _local_only(request: Request) -> None:
     if not is_local_host(_host(request)):
-        raise HTTPException(403, "Only the computer running SharkyClips can change the access PIN.")
+        raise HTTPException(403, "Only the computer running FragForge can change the access PIN.")
 
 
 @router.get("/status")
@@ -91,7 +91,7 @@ def auth_login(request: Request, body: dict | None = None) -> JSONResponse:
     if is_local_host(ip):
         return JSONResponse(_status(request))
     if not lanauth.enabled():
-        return JSONResponse({"error": "Set an access PIN on the computer running SharkyClips first.",
+        return JSONResponse({"error": "Set an access PIN on the computer running FragForge first.",
                              "code": "pin_required", "hint": None}, status_code=403)
     wait = lanauth.limiter.wait(ip)
     if wait > 0:

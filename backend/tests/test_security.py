@@ -649,12 +649,15 @@ def test_updater_refuses_an_unofficial_remote(tmp_path, monkeypatch):
 
 
 def test_updater_remote_normalisation():
-    for url in ("https://github.com/utkualsir/sharkyclips.git", "https://github.com/utkualsir/sharkyclips",
-                "git@github.com:utkualsir/sharkyclips.git", "ssh://git@github.com/utkualsir/sharkyclips.git",
-                "https://GitHub.com/UtkuAlsir/SharkyClips/"):
+    for url in ("https://github.com/nvrdiyor/fragforge.git", "https://github.com/nvrdiyor/fragforge",
+                "git@github.com:nvrdiyor/fragforge.git", "ssh://git@github.com/nvrdiyor/fragforge.git",
+                "https://GitHub.com/NvrDiyor/FRAGFORGE/"):
         assert updater._norm_remote(url) == updater.OFFICIAL_REPO, url
-    for url in ("https://github.com/attacker/sharkyclips.git", "https://github.com.evil.example/utkualsir/sharkyclips",
-                "https://evil.example/github.com/utkualsir/sharkyclips"):
+    # FragForge never updates from the original SharkyClips repository, the fork it started from, nor from look-alikes
+    for url in ("https://github.com/utkualsir/sharkyclips.git", "https://github.com/SeasonedGamer101/sharkyclipsENG.git",
+                "https://github.com/attacker/fragforge.git",
+                "https://github.com.evil.example/nvrdiyor/fragforge",
+                "https://evil.example/github.com/nvrdiyor/fragforge"):
         assert updater._norm_remote(url) != updater.OFFICIAL_REPO, url
 
 

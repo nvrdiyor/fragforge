@@ -1,5 +1,5 @@
 #!/bin/bash
-# Remove SharkyClips from this Mac. Asks before deleting your projects, settings and AI models
+# Remove FragForge from this Mac. Asks before deleting your projects, settings and AI models
 # (the default answer keeps them). Homebrew packages (python, ffmpeg, git, deno, ollama) stay.
 #
 #   bash installer/macos/uninstall.sh [--yes] [--delete-projects] [--lang tr|en] [--shortcut-dir DIR]
@@ -34,11 +34,11 @@ ask() {
 }
 
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-[ -f "$APP_DIR/backend/cli.py" ] || { echo "$APP_DIR is not a SharkyClips folder."; exit 1; }
+[ -f "$APP_DIR/backend/cli.py" ] || { echo "$APP_DIR is not a FragForge folder."; exit 1; }
 cd /tmp || exit 1
 
 echo
-echo "$(t 'SharkyClips kaldırılacak:' 'This removes SharkyClips:') $APP_DIR"
+echo "$(t 'FragForge kaldırılacak:' 'This removes FragForge:') $APP_DIR"
 if [ "$YES" = 0 ]; then ask "$(t 'Devam edilsin mi?' 'Continue?')" 0 || { echo "$(t 'İptal edildi.' 'Cancelled.')"; exit 0; }; fi
 
 CONFIG_DIR="${SHARKYCLIPS_HOME:-$HOME/.sharkyclips}"
@@ -62,7 +62,7 @@ if [ "$YES" = 0 ] && ask "$(t 'İndirilmiş yapay zekâ modelleri (Whisper, Qwen
 pkill -f "$APP_DIR/.venv/bin/python" 2>/dev/null
 desk="${SHORTCUT_DIR:-$HOME/Desktop}"
 # ClipForge = the name before 1.2.1 (launchers the app hasn't renamed yet)
-for name in SharkyClips ClipForge; do
+for name in FragForge SharkyClips ClipForge; do
   if grep -q "$APP_DIR" "$desk/$name.command" 2>/dev/null; then rm -f "$desk/$name.command"; ok "$desk/$name.command"; fi
   app="${SHORTCUT_DIR:-$HOME/Applications}/$name.app"
   if grep -q "$APP_DIR" "$app/Contents/MacOS/$name" 2>/dev/null; then rm -rf "$app"; ok "$app"; fi
@@ -85,5 +85,5 @@ if [ -d "$WORKSPACE" ] && [ "$projects" -gt 0 ] && [ "${WORKSPACE#"$APP_DIR"/}" 
 else
   rm -rf "$APP_DIR"
 fi
-ok "$(t 'SharkyClips kaldırıldı.' 'SharkyClips removed.')"
+ok "$(t 'FragForge kaldırıldı.' 'FragForge removed.')"
 echo "$(t 'Homebrew paketleri yerinde bırakıldı (brew uninstall ile kaldırabilirsiniz).' 'Homebrew packages were left installed (remove them with brew uninstall).')"

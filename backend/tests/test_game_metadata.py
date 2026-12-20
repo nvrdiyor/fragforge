@@ -278,7 +278,7 @@ def _client():
 def test_studio_and_brand_channel_api():
     with _client() as c:
         games = c.get("/api/studio/games").json()["games"]
-        assert [g["id"] for g in games][:5] == list(banks.BUILTIN)
+        assert [g["id"] for g in games][:len(banks.BUILTIN)] == list(banks.BUILTIN)
         lol = next(g for g in games if g["id"] == "lol")
         bank = {**lol["bank"], "keywords": ["PENTAKILL", "ACE"]}
         r = c.put("/api/studio/games/lol", json={"bank": bank})

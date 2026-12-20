@@ -29,6 +29,10 @@ class ReasonEvent:
     code: str  # e.g. "loudness_spike", "keyword", "laughter"
     value: str | None = None  # e.g. "+14 dB", "nasıl ya"
     strength: float = 1.0  # 0..1
+    # FragForge, game events only: True = the game showed it (kill message, red kill-feed row),
+    # False = a guess (possible clutch, a sound); None = not a game event.
+    confirmed: bool | None = None
+    confidence: float | None = None  # 0..1
 
     def to_dict(self) -> dict:
         d = {"code": self.code}
@@ -36,6 +40,10 @@ class ReasonEvent:
             d["value"] = self.value
         d["t"] = round(self.t, 2)
         d["strength"] = round(float(self.strength), 3)
+        if self.confirmed is not None:
+            d["confirmed"] = bool(self.confirmed)
+        if self.confidence is not None:
+            d["confidence"] = round(float(self.confidence), 3)
         return d
 
 

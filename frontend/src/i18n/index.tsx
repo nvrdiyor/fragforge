@@ -5,6 +5,7 @@ type Catalog = Record<string, string>;
 // English is built in (it's the fallback for every key); the other languages are separate files
 // that load on demand, so the app only downloads the one it shows (~60 KB each).
 const LOADERS: Record<string, () => Promise<{ default: Catalog }>> = {
+  uz: () => import("./locales/uz"),
   tr: () => import("./locales/tr"),
   ru: () => import("./locales/ru"),
   hu: () => import("./locales/hu"),
@@ -22,6 +23,7 @@ function loadCatalog(code: string): Promise<Catalog> {
     .catch(() => en); // offline / old cached page: English keeps the app usable
 }
 export const UI_LANGUAGES = [
+  { code: "uz", name: "Oʻzbekcha" },
   { code: "tr", name: "Türkçe" },
   { code: "en", name: "English" },
   { code: "ru", name: "Русский" },
@@ -31,7 +33,8 @@ export const UI_LANGUAGES = [
   { code: "zh", name: "中文" },
 ];
 export const RTL = new Set(["ar"]);
-const DEFAULT = "tr";
+// FragForge: Uzbek is the default interface language (a saved choice in "cf-lang" still wins).
+const DEFAULT = "uz";
 
 type Vars = Record<string, string | number>;
 export type T = (key: string, vars?: Vars) => string;

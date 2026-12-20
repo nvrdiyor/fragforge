@@ -725,8 +725,8 @@ export function UploadsLine({ uploads }: { uploads: YoutubeUpload[] }) {
 
 // ------------------------------------------------------------------ Settings: YouTube
 
-// The project site (docs/site, published with .github/workflows/pages.yml).
-const PRIVACY_URL = "https://utkualsir.github.io/sharkyclips-site/privacy.html";
+// FragForge's privacy policy (docs/site/privacy.html), served by the app itself (frontend/public/legal).
+const PRIVACY_URL = "/legal/privacy.html";
 
 export function YoutubeCard({ isLocal, quota, onQuota }: { isLocal: boolean; quota: number; onQuota: (n: number) => void }) {
   const { t, num, relTime } = useI18n();

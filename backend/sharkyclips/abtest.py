@@ -43,7 +43,7 @@ MIN_AGE_H = 48
 REWARD_CAP = 150.0  # average view percentage that counts as a full reward (Shorts loop past 100 %)
 MIN_SAMPLES = 3  # per style before the stats call a style better
 COLD_OPEN_LEAD = 2.5  # the cold open starts this long before the peak
-QUESTION_FALLBACK = {"en": "What happens next?", "tr": "Sonra ne oluyor?", "de": "Was passiert als Nächstes?",
+QUESTION_FALLBACK = {"uz": "Keyin nima boʻladi?", "en": "What happens next?", "tr": "Sonra ne oluyor?", "de": "Was passiert als Nächstes?",
                      "hu": "Mi történik ezután?", "ru": "Что будет дальше?", "ar": "ماذا سيحدث بعد ذلك؟",
                      "zh": "接下来会发生什么？"}
 

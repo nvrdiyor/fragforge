@@ -1,12 +1,15 @@
-"""One-time move from the old name (ClipForge) to SharkyClips. Runs on every start, cheap when done.
+"""One-time move from the old names (ClipForge, SharkyClips) to FragForge. Runs on every start, cheap when done.
+
+FragForge is built on SharkyClips (MIT). It keeps SharkyClips' settings folder (~/.sharkyclips),
+so an existing SharkyClips setup keeps all its settings, projects and logins.
 
   settings   ~/.clipforge -> ~/.sharkyclips: config, workspace path, liked titles, glossary,
              calibration, fonts, game regions, models. Entries are moved (merged into a folder
              that already exists), never overwritten; paths inside config.json are rewritten.
-  Windows    "ClipForge.lnk" on the desktop / Start menu -> "SharkyClips.lnk" (same target,
-             new icon); the "Apps & features" entry is renamed. Only shortcuts that point to
-             this installation are touched.
-  macOS      ~/Applications/ClipForge.app -> SharkyClips.app (best effort).
+  Windows    "ClipForge.lnk" / "SharkyClips.lnk" on the desktop / Start menu -> "FragForge.lnk"
+             (same target, new icon); the "Apps & features" entry is renamed. Only shortcuts and
+             entries that point to this installation are touched (a separate SharkyClips stays).
+  macOS      ~/Applications/ClipForge.app -> FragForge.app (best effort).
   repo       an empty backend/clipforge folder (only __pycache__ left after `git pull`) is removed.
 """
 
@@ -25,7 +28,8 @@ from . import config
 
 OLD_HOME_NAME = ".clipforge"
 OLD_NAME = "ClipForge"
-NEW_NAME = "SharkyClips"
+OLD_NAMES = ("ClipForge", "SharkyClips")  # Windows shortcuts / Apps entries of this install
+NEW_NAME = "FragForge"
 MARKER = "migrated_from_clipforge.json"
 
 
@@ -152,41 +156,41 @@ $icon = $env:SC_ICON
 $shell = New-Object -ComObject WScript.Shell
 $dirs = @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'),
           (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'))
-foreach ($d in $dirs) {
-    $old = Join-Path $d 'ClipForge.lnk'
-    if (-not (Test-Path -LiteralPath $old)) { continue }
-    $s = $shell.CreateShortcut($old)
-    $mine = ($s.TargetPath + ' ' + $s.Arguments + ' ' + $s.WorkingDirectory) -like ('*' + $root + '*')
-    if (-not $mine) { continue }
-    $newPath = Join-Path $d 'SharkyClips.lnk'
-    $n = $shell.CreateShortcut($newPath)
-    $n.TargetPath = $s.TargetPath
-    $n.Arguments = $s.Arguments.Replace('ClipForge.bat', 'SharkyClips.bat')
-    $n.TargetPath = $n.TargetPath.Replace('ClipForge.bat', 'SharkyClips.bat')
-    $n.WorkingDirectory = $s.WorkingDirectory
-    $n.IconLocation = "$icon,0"
-    $n.Description = 'SharkyClips: clip Shorts from your streams'
-    $n.Save()
-    Remove-Item -LiteralPath $old -Force
-    Write-Output "shortcut:$newPath"
-}
-$oldKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipForge'
-$newKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SharkyClips'
-if (Test-Path $oldKey) {
-    $p = Get-ItemProperty $oldKey
-    if (("" + $p.InstallLocation).TrimEnd('\') -eq $root) {
-        New-Item -Path $newKey -Force | Out-Null
-        $values = @{
-            DisplayName = 'SharkyClips'; DisplayVersion = $env:SC_VERSION; Publisher = 'SharkyClips'
-            DisplayIcon = $icon; InstallLocation = $p.InstallLocation
-            UninstallString = $p.UninstallString; URLInfoAbout = 'https://github.com/utkualsir/sharkyclips'
-        }
-        foreach ($k in $values.Keys) { Set-ItemProperty -Path $newKey -Name $k -Value $values[$k] }
-        Set-ItemProperty -Path $newKey -Name NoModify -Value 1 -Type DWord
-        Set-ItemProperty -Path $newKey -Name NoRepair -Value 1 -Type DWord
-        Remove-Item -Path $oldKey -Recurse -Force
-        Write-Output 'apps:renamed'
+foreach ($oldName in @('ClipForge', 'SharkyClips')) {
+    foreach ($d in $dirs) {
+        $old = Join-Path $d ($oldName + '.lnk')
+        if (-not (Test-Path -LiteralPath $old)) { continue }
+        $s = $shell.CreateShortcut($old)
+        $mine = ($s.TargetPath + ' ' + $s.Arguments + ' ' + $s.WorkingDirectory) -like ('*' + $root + '*')
+        if (-not $mine) { continue }
+        $newPath = Join-Path $d 'FragForge.lnk'
+        $n = $shell.CreateShortcut($newPath)
+        $n.TargetPath = $s.TargetPath.Replace($oldName + '.bat', 'FragForge.bat')
+        $n.Arguments = $s.Arguments.Replace($oldName + '.bat', 'FragForge.bat')
+        $n.WorkingDirectory = $s.WorkingDirectory
+        $n.IconLocation = "$icon,0"
+        $n.Description = 'FragForge: PLAY. FRAG. CREATE.'
+        $n.Save()
+        Remove-Item -LiteralPath $old -Force
+        Write-Output "shortcut:$newPath"
     }
+}
+$newKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\FragForge'
+foreach ($oldName in @('ClipForge', 'SharkyClips')) {
+    $oldKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\' + $oldName
+    if (-not (Test-Path $oldKey)) { continue }
+    $p = Get-ItemProperty $oldKey
+    if (("" + $p.InstallLocation).TrimEnd('\') -ne $root) { continue }
+    New-Item -Path $newKey -Force | Out-Null
+    $values = @{
+        DisplayName = 'FragForge'; DisplayVersion = $env:SC_VERSION; Publisher = 'FragForge (based on SharkyClips, MIT)'
+        DisplayIcon = $icon; InstallLocation = $p.InstallLocation; UninstallString = $p.UninstallString
+    }
+    foreach ($k in $values.Keys) { Set-ItemProperty -Path $newKey -Name $k -Value $values[$k] }
+    Set-ItemProperty -Path $newKey -Name NoModify -Value 1 -Type DWord
+    Set-ItemProperty -Path $newKey -Name NoRepair -Value 1 -Type DWord
+    Remove-Item -Path $oldKey -Recurse -Force
+    Write-Output 'apps:renamed'
 }
 if (Test-Path $newKey) { Set-ItemProperty -Path $newKey -Name DisplayVersion -Value $env:SC_VERSION }
 """
@@ -203,11 +207,14 @@ def rebrand_windows(root: Path = config.REPO_ROOT, version: str | None = None) -
     dirs = [Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop",
             appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs",
             appdata / "Microsoft" / "Internet Explorer" / "Quick Launch" / "User Pinned" / "TaskBar"]
-    has_old = any((d / f"{OLD_NAME}.lnk").exists() for d in dirs)
+    has_old = any((d / f"{old}.lnk").exists() for d in dirs for old in OLD_NAMES)
+    old_apps = any(_apps_value(old, "InstallLocation") is not None
+                   and str(_apps_value(old, "InstallLocation")).rstrip("\\") == str(root).rstrip("\\")
+                   for old in OLD_NAMES)
     new_version = _apps_value(NEW_NAME, "DisplayVersion")
-    if not has_old and _apps_value(OLD_NAME, "DisplayName") is None and new_version in (None, version):
+    if not has_old and not old_apps and new_version in (None, version):
         return []  # nothing to do (the usual case: no PowerShell start)
-    env = {**os.environ, "SC_ROOT": str(root), "SC_ICON": str(root / "assets" / "icon" / "sharkyclips.ico"),
+    env = {**os.environ, "SC_ROOT": str(root), "SC_ICON": str(root / "assets" / "icon" / "fragforge.ico"),
            "SC_VERSION": version}
     try:
         from .procs import no_window
@@ -246,7 +253,7 @@ def rebrand_macos() -> list[str]:
         info = new / "Contents" / "Info.plist"
         data = plistlib.loads(info.read_bytes())
         data.update(CFBundleName=NEW_NAME, CFBundleDisplayName=NEW_NAME,
-                    CFBundleIdentifier="io.github.utkualsir.sharkyclips", CFBundleExecutable=NEW_NAME)
+                    CFBundleIdentifier="io.github.fragforge", CFBundleExecutable=NEW_NAME)
         exe_old, exe_new = new / "Contents" / "MacOS" / OLD_NAME, new / "Contents" / "MacOS" / NEW_NAME
         if exe_old.is_file():
             text = exe_old.read_text(encoding="utf-8").replace(OLD_NAME, NEW_NAME)

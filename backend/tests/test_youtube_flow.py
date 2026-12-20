@@ -106,7 +106,7 @@ def test_token_refresh_and_sign_out(http):
 
     youtube._expire_access()
     http(Res(400, {"error": "invalid_grant"}))
-    with pytest.raises(SharkyClipsError, match="signed SharkyClips out"):
+    with pytest.raises(SharkyClipsError, match="signed FragForge out"):
         youtube.access_token()
     assert not youtube.connected()
 

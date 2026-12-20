@@ -21,12 +21,14 @@ from .base import ReasonEvent, Signal, SignalResult, SignalUnavailable, register
 BUILD_UP = 6.0  # seconds before an event that are lifted (ramping up)
 TAIL = 3.0  # seconds after
 MIN_STRENGTH_FOR_SPAN = 0.3  # small events (an assist) don't force clip boundaries
+# Events whose value is a kill count ("df_multikill" 3 -> "3 kills").
+COUNT_CODES = {"df_multikill", "pubg_multikill", "cs2_multikill", "cs2_ace", "cs2_clutch"}
 
 
 @register
 class GameSignal(Signal):
     name = "game"
-    version = 1
+    version = 2  # 2: FragForge (confirmed / confidence on every event)
 
     def check(self, ctx) -> None:
         from ...game import ocr, resolve
@@ -77,9 +79,11 @@ class GameSignal(Signal):
 
         reasons = []
         for e in events:
-            # df_multikill: how many kills; LoL: the champion ("Quadra kill · Yasuo").
-            value = e.get("value") if e["code"] == "df_multikill" else e.get("champion")
-            reasons.append(ReasonEvent(float(e["t"]), e["code"], value, float(e["strength"])))
+            # multikills: how many kills; LoL: the champion ("Quadra kill · Yasuo").
+            value = e.get("value") if e["code"] in COUNT_CODES else e.get("champion")
+            reasons.append(ReasonEvent(float(e["t"]), e["code"], value, float(e["strength"]),
+                                       confirmed=bool(e.get("confirmed", True)),
+                                       confidence=float(e.get("confidence", 0.9))))
         return SignalResult(self.name, scores, reasons, {
             "game": gid, "detected_by": info["why"], "events": len(events), "spans": spans,
             "champion": game.champion_name(sc),

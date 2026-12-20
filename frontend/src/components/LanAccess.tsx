@@ -37,7 +37,7 @@ function LanNoPin() {
         <span className="lan-login-mark" aria-hidden="true">
           <BrandMark size={34} />
         </span>
-        <h1 className="display">SharkyClips</h1>
+        <h1 className="display">FragForge</h1>
         <p className="muted">{t("lan.no_pin")}</p>
       </div>
     </main>
@@ -83,7 +83,7 @@ function LanLogin({ kind, onDone }: { kind: AuthStatus["kind"]; onDone: () => vo
         <span className="lan-login-mark" aria-hidden="true">
           <BrandMark size={34} />
         </span>
-        <h1 className="display">SharkyClips</h1>
+        <h1 className="display">FragForge</h1>
         <p className="muted">{t("lan.login_desc")}</p>
         <label className="field">
           <span className="field-label">{kind === "password" ? t("lan.password") : t("lan.pin")}</span>

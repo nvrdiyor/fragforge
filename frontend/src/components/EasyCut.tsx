@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, easyApi, type CaptionWord, type EasyClip, type EasyHook, type EasyView, type NudgeAction } from "../api";
 import { useI18n } from "../i18n";
 import { useToast } from "../toast";
+import { ConfMark, COUNT_CODES } from "./GameMarks";
 import { Icon, type IconName } from "./Icons";
 
 /** Easy 2.0 (1.2.34): what the smart cut did + one-tap nudges (start earlier, end later,
@@ -119,7 +120,7 @@ export function ReasonChips({ c, children }: { c: EasyClip; children?: React.Rea
   const label = (ch: { code: string; value?: string; count?: number }) => {
     const base = t(`reason.${ch.code}`);
     if (ch.code === "keyword" && ch.value) return `“${ch.value}”`;
-    if (ch.code === "df_multikill" && ch.value) return `${base} ×${ch.value}`;
+    if (COUNT_CODES.has(ch.code) && ch.value) return `${base} ×${ch.value}`;
     if (ch.count && ch.count > 1 && !ch.code.startsWith("lol_")) return `${base} ×${ch.count}`;
     return base;
   };
@@ -142,8 +143,9 @@ export function ReasonChips({ c, children }: { c: EasyClip; children?: React.Rea
         </span>
       )}
       {(c.chips ?? []).map((ch) => (
-        <span key={ch.code} className="ez-chip" dir="auto">
+        <span key={ch.code} className={`ez-chip${ch.confirmed === false ? " chip-guess" : ""}`} dir="auto">
           {label(ch)}
+          <ConfMark confirmed={ch.confirmed} confidence={ch.confidence} />
         </span>
       ))}
       {children}

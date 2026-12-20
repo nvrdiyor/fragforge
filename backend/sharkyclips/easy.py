@@ -272,7 +272,10 @@ def render_options(prefs: dict, style: str, music_ok: bool, fx: dict | None = No
 
 
 def downloads_root() -> Path:
-    """<Downloads>/SharkyClips (SHARKYCLIPS_DOWNLOADS overrides: tests, portable setups)."""
+    """<Downloads>/FragForge (SHARKYCLIPS_DOWNLOADS overrides: tests, portable setups).
+
+    FragForge: an existing <Downloads>/SharkyClips folder (from SharkyClips) keeps being used, so
+    nothing that is already there moves or gets split over two folders."""
     env = os.environ.get("SHARKYCLIPS_DOWNLOADS")
     if env:
         return Path(env).expanduser()
@@ -295,7 +298,13 @@ def downloads_root() -> Path:
             base = None
     if base is None:
         base = Path.home() / "Downloads"
-    return base / "SharkyClips"
+    return brand_folder(base)
+
+
+def brand_folder(parent: Path) -> Path:
+    """<parent>/FragForge, or <parent>/SharkyClips when only that older folder exists."""
+    new, old = parent / "FragForge", parent / "SharkyClips"
+    return old if old.is_dir() and not new.exists() else new
 
 
 def safe_name(text: str, limit: int = 70) -> str:

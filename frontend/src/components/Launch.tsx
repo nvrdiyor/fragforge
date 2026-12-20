@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { motion } from "../motion";
-import { FIN_PATH, WAVE_PATH } from "./Brand";
+import { BEVEL_PATH, CROSS_PATH, F_PATH, MARK_VIEWBOX, STREAK_PATH } from "./Brand";
 
 // Launch sequence (~1.8 s, click / Esc skips):
-//   water line draws across -> the fin rises out of it and glides, leaving a wake ->
-//   a "cut" slash reveals the wordmark -> the slogan fades in -> the logo and the wordmark fly
-//   into the header (shared element), the app fades in underneath.
+//   a cyan line draws across -> the forged F slides in on it, leaving motion streaks -> the
+//   crosshair locks on -> a "cut" slash reveals the wordmark -> the slogan fades in -> the mark and
+//   the wordmark fly into the header (shared element), the app fades in underneath.
 // The launcher's splash page (backend/sharkyclips/web/splash.html, same markup + CSS) plays the
 // intro while the server starts, then opens the app with ?splash=done; index.html paints the
 // last frame (#boot-launch) and this component flies it into the header. Keep all three in sync.
@@ -78,10 +78,8 @@ export function handoff(root: HTMLElement, done: () => void, own = false) {
   };
   fly(mark, headMark, "width");
   fly(word, headWord, "height");
-  const mini = root.querySelector(".launch-mini-wave");
-  if (mini) anims.push(mini.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 60, fill: "forwards" }));
-  const solid = root.querySelector(".launch-fin-solid");
-  if (solid) anims.push(solid.animate([{ opacity: 0 }, { opacity: 1 }], { ...opts, duration: FLY_MS * 0.8 }));
+  const bevel = root.querySelector(".launch-bevel"); // the header mark has no bevel
+  if (bevel) anims.push(bevel.animate([{ opacity: 0.5 }, { opacity: 0 }], { ...opts, duration: FLY_MS * 0.8 }));
   root.querySelectorAll(".launch-water, .launch-slogan, .launch-hint, .launch-slash, .launch-wake").forEach((el) =>
     anims.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards", easing: "ease-out" })),
   );
@@ -104,34 +102,27 @@ export function LaunchStage({ slogan, hint, idBase }: { slogan: string; hint?: s
       <div className="launch-stage">
         <div className="launch-mark-wrap">
           <svg className="launch-water" viewBox="0 0 1200 12" preserveAspectRatio="none" aria-hidden="true">
-            <path
-              d={"M0 6" + " q15 -3.2 30 0 t30 0".repeat(20)}
-              pathLength={1}
-              vectorEffect="non-scaling-stroke"
-            />
+            <path d="M0 6H1200" pathLength={1} vectorEffect="non-scaling-stroke" />
           </svg>
-          <svg className="launch-mark" viewBox="6 8 52 48" aria-hidden="true">
+          <svg className="launch-mark" viewBox={MARK_VIEWBOX} aria-hidden="true">
             <defs>
-              <linearGradient id={`${idBase}-fin`} x1="0" y1="0" x2="0.35" y2="1">
+              <linearGradient id={`${idBase}-fin`} x1="0.1" y1="0" x2="0.75" y2="1">
                 <stop offset="0" className="launch-fin-a" />
                 <stop offset="1" className="launch-fin-b" />
               </linearGradient>
-              <clipPath id={`${idBase}-air`}>
-                <rect x="-40" y="-20" width="140" height="70" />
-              </clipPath>
             </defs>
-            <path className="launch-wake" d="M12.5 50.2 Q6 48.6 -1 50 M14 52.6 Q7 52.4 1 54" pathLength={1} />
-            <path className="launch-mini-wave" d={WAVE_PATH} />
-            <g clipPath={`url(#${idBase}-air)`}>
-              <g className="launch-fin">
-                <path fillRule="evenodd" d={FIN_PATH} fill={`url(#${idBase}-fin)`} />
-                <path className="launch-fin-solid" fillRule="evenodd" d={FIN_PATH} />
-              </g>
+            <path className="launch-wake" d={STREAK_PATH} pathLength={1} />
+            <g className="launch-fin">
+              <path d={F_PATH} fill={`url(#${idBase}-fin)`} />
+              <path className="launch-bevel" d={BEVEL_PATH} />
             </g>
+            <path className="launch-mini-wave" d={CROSS_PATH} />
           </svg>
         </div>
         <div className="launch-word" dir="ltr">
-          <span className="launch-word-text">SharkyClips</span>
+          <span className="launch-word-text">
+            Frag<span className="brand-forge">Forge</span>
+          </span>
           <span className="launch-slash" aria-hidden="true" />
         </div>
         <p className="launch-slogan">{slogan}</p>
@@ -198,7 +189,7 @@ export default function Launch({ onDone }: { onDone: () => void }) {
 
   if (mode !== "play") return null;
   return (
-    <div className="launch" ref={ref} role="status" aria-live="polite" aria-label="SharkyClips">
+    <div className="launch" ref={ref} role="status" aria-live="polite" aria-label="FragForge">
       <LaunchStage slogan={t("brand.slogan")} hint={t("splash.skip")} idBase={idBase} />
     </div>
   );

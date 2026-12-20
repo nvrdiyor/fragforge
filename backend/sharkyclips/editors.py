@@ -57,6 +57,10 @@ MARKER_TEXT = {
     "lol_defeat": "Defeat", "df_multikill": "Multikill", "df_kill": "Kill", "df_revenge": "Revenge kill",
     "df_knock": "Knock", "df_revive": "Revive", "df_assist": "Assist", "df_death": "Death",
     "df_extracted": "Extracted", "df_extract_failed": "Extraction failed",
+    "pubg_kill": "Kill", "pubg_headshot": "Headshot", "pubg_knock": "Knock", "pubg_multikill": "Multikill",
+    "pubg_chicken_dinner": "Chicken Dinner", "pubg_death": "Death", "cs2_kill": "Kill", "cs2_headshot": "Headshot",
+    "cs2_multikill": "Multikill", "cs2_ace": "Ace", "cs2_clutch": "Possible clutch", "cs2_death": "Death",
+    "cs2_match_win": "Match won", "cs2_match_loss": "Match lost",
 }
 BLEEP_AMP = 0.18  # the editor's bleep track level (~ -15 dBFS); the render follows the speech level
 SR = 48000
@@ -100,11 +104,16 @@ def markers(cand: dict) -> list[dict]:
         if not cand["start"] <= t <= cand["end"]:
             continue
         name = MARKER_TEXT.get(r["code"], r["code"].replace("_", " ").capitalize())
-        if r.get("value") and (r["code"] in ("keyword", "df_multikill", "chat_reactions") or r["code"].startswith("lol_")):
+        if r.get("value") and (r["code"] in ("keyword", "df_multikill", "pubg_multikill", "cs2_multikill", "cs2_ace",
+                                             "cs2_clutch", "chat_reactions") or r["code"].startswith("lol_")):
             name = f"{name}: {r['value']}"
         if out and abs(out[-1]["t"] - t) < 1.0 and out[-1]["name"] == name:
             continue
-        out.append({"t": t, "name": name[:60], "note": f"{r['code']} · strength {round(float(r.get('strength') or 0), 2)}"})
+        note = f"{r['code']} · strength {round(float(r.get('strength') or 0), 2)}"
+        if r.get("confirmed") is False:
+            name = f"{name}?"
+            note += f" · unconfirmed {round(100 * float(r.get('confidence') or 0))}%"
+        out.append({"t": t, "name": name[:60], "note": note})
     return out
 
 
@@ -511,7 +520,7 @@ def build(project: Project, cand: dict, opts, stem: Path, *, vertical: bool = Tr
 
         zoom_pulses = [(lead_s + a, lead_s + b) for a, b in merge(plan.out_pulses("scene") + plan.out_pulses("cam"))]
     cues = cues_for(plan, lead_s) if cues_for is not None else []
-    name = f"SharkyClips #{cand['rank']:02d} - {m['title']}"[:120]
+    name = f"FragForge #{cand['rank']:02d} - {m['title']}"[:120]
     return Timeline(fps=F, width=W, height=H, media=m, pieces=pieces, layers=layers, lead=lead, main=main,
                     total=total, name=name, zoom_level=plan.zoom_level if plan.zooms else 0.0, zoom=zoom_pulses,
                     mutes=bleeps_tl, cues=cues, marks=marks, loop=seam is not None, files=files)
@@ -579,7 +588,7 @@ def fcpxml(tl: Timeline, lang: str | None = None) -> str:
         return rid
 
     lib = ET.SubElement(root, "library")
-    event = ET.SubElement(lib, "event", name="SharkyClips")
+    event = ET.SubElement(lib, "event", name="FragForge")
     proj = ET.SubElement(event, "project", name=tl.name)
     seq = ET.SubElement(proj, "sequence", format="r1", duration=sec(tl.total), tcStart="0s", tcFormat="NDF",
                         audioLayout="stereo", audioRate="48k")

@@ -19,13 +19,21 @@ from ..project import Project, read_json, write_json_atomic
 from . import events as events_mod
 from . import presets
 
-SCAN_VERSION = 6
-DETECT_VERSION = 2  # bump when detect() changes (results are remembered per project)
-CHOICES = ("auto", "delta_force", "lol", "other")
-_GLOSSARY_NAMES = {"Delta Force": "delta_force", "League of Legends": "lol"}
+SCAN_VERSION = 7  # 7: FragForge (PUBG, CS2)
+DETECT_VERSION = 3  # bump when detect() changes (results are remembered per project)
+CHOICES = ("auto", "pubg", "cs2", "delta_force", "lol", "other")
+_GLOSSARY_NAMES = {"PUBG": "pubg", "Counter-Strike 2": "cs2", "Delta Force": "delta_force", "League of Legends": "lol"}
 # Words streamers say while playing (EN + TR), used only to recognize the game (not for titles).
 # Matched as word starts, so Turkish suffixes still count ("minyonlari", "kuleye").
 HINTS = {
+    # FragForge (EN + RU + UZ words players say)
+    "pubg": ["erangel", "miramar", "sanhok", "vikendi", "taego", "deston", "rondo", "karakin", "paramo",
+             "chicken dinner", "airdrop", "airdrops", "ayrdrop", "aerdrop", "zona", "blue zone", "redzone",
+             "m416", "akm", "kar98", "kar98k", "awm", "groza", "beryl", "uaz", "dacia", "bandaj", "bandage",
+             "energy drink", "level 3", "3 level", "squad", "skvad", "nokdaun", "knock", "knocked", "revive"],
+    "cs2": ["mirage", "inferno", "dust", "nuke", "overpass", "vertigo", "ancient", "anubis", "defuse", "plant",
+            "bomba", "bomb", "awp", "deagle", "ak47", "m4a1", "m4a4", "faceit", "premier", "eco", "round",
+            "raund", "clutch", "klatch", "ace", "smoke", "molotov", "flashbang", "terrorist", "terrorist"],
     "lol": ["lane", "minyon", "minion", "totem", "ward", "nexus", "inhib", "kule", "jungle", "ormanci",
             "baron", "ejder", "drake", "herald", "sampiyon", "champion", "teemo", "alistar", "yasuo",
             "smite", "ignite", "flash", "farm", "gank"],
@@ -173,9 +181,10 @@ def scan(project: Project, game: str, on_progress: Callable[[float, float], None
     def load_reader():
         return ocr.PoolReader(processes=processes, threads=2 if cores >= 8 else 1)
 
+    nick = presets.nickname(game)
     with memory.exclusive_model("game-ocr", load_reader, lambda r: r.close()) as reader:
         def make_worker(i: int, start: float, end: float):
-            sc = Scanner(game, boxes, reader, start, end, templates)
+            sc = Scanner(game, boxes, reader, start, end, templates, nickname=nick)
             with lock:
                 scanners.append(sc)
             return sc.handle
@@ -241,10 +250,13 @@ def combine(game: str, scan_result: dict, sound_hits: list[dict]) -> list[dict]:
         if near:
             for e in near:
                 e["source"] = e["source"] + "+sound"
+                e["confidence"] = round(min(0.99, float(e.get("confidence", 0.9)) + 0.05), 3)
             continue
+        # A sound alone is never a confirmed kill (FragForge: it is shown as a guess).
         strength = events_mod.STRENGTH.get(m["code"], 0.3)
-        evs.append({"t": m["t"], "code": m["code"], "strength": strength, "start": m["t"], "end": m["t"],
-                    "source": "sound", "value": m["file"]})
+        evs.append({"t": m["t"], "code": m["code"], "strength": round(min(strength, 0.6), 3), "start": m["t"],
+                    "end": m["t"], "source": "sound", "value": m["file"], "confirmed": False,
+                    "confidence": round(min(0.6, float(m.get("score", 0.5))), 3)})
     champ = champion_name(scan_result)
     if champ:
         for e in evs:
@@ -294,6 +306,26 @@ def probe(project: Project, t: float, game: str) -> dict:
     for name, box in presets.scaled_boxes(game, w, h).items():
         if name in ("portrait", "hud"):
             continue
+        if game == "cs2" and name == "killfeed":  # FragForge: rows with a red frame = the streamer
+            from . import feed
+
+            col = _probe_colour(project, t, w, h)
+            fb = col[box.y:box.y + box.h, box.x:box.x + box.w]
+            rows = []
+            for row in feed.segment_rows(fb):
+                band = cv2.cvtColor(fb[row.y0:row.y1, row.x0:row.x1], cv2.COLOR_BGR2GRAY)
+                big = cv2.resize(band, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) if band.shape[0] < 24 else band
+                text = reader.line(big)[0]
+                red = feed.red_frame(fb, row)
+                rows.append(("[RED] " if red >= 0.5 else "") + text)
+            nick = presets.nickname(game)
+            evs = []
+            for txt in rows:
+                if txt.startswith("[RED] "):
+                    side, _how = events_mod._name_side(txt[6:], nick) if nick else (None, 0.0)
+                    evs.append({"left": "cs2_kill", "right": "cs2_death"}.get(side or "", "cs2_kill?"))
+            out[name] = {"text": " | ".join(rows), "events": evs}
+            continue
         crop = box.crop(img)
         if name == "icons":  # template matches, not text
             scores = {k: float(cv2.matchTemplate(crop, tm, cv2.TM_CCOEFF_NORMED).max())
@@ -301,16 +333,32 @@ def probe(project: Project, t: float, game: str) -> dict:
             out[name] = {"text": ", ".join(f"{k} {v:.2f}" for k, v in scores.items()),
                          "events": [f"df_{k}" if k != "skull" else "df_kill" for k, v in scores.items() if v >= 0.8]}
             continue
-        if name in ("kda", "team"):
+        if name in ("kda", "team", "timer"):
             big = cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) if crop.shape[0] < 24 else crop
             texts = [reader.line(big)[0]]
-        elif name in ("lines", "announce"):
+        elif name in ("lines", "announce", "kill_msg", "killfeed"):
             texts = read_lines(reader, crop)
         else:
             texts = reader.area(crop, min_score=0.5)
         joined = " ".join(texts)
         out[name] = {"text": joined, "events": presets.match_rules(game, name, joined)}
     return {"t": t, "regions": out}
+
+
+def _probe_colour(project: Project, t: float, w: int, h: int):
+    """One colour frame (BGR) for the probe (FragForge: CS2's red kill-feed frames)."""
+    import subprocess
+
+    import numpy as np
+
+    from ..procs import no_window
+
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", f"{max(0.0, t):.2f}", "-i",
+                        str(project.source_path), "-frames:v", "1", "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                        "-pix_fmt", "bgr24", "-"], capture_output=True, timeout=60, **no_window())
+    if r.returncode != 0 or len(r.stdout) < w * h * 3:
+        raise RuntimeError("could not read that frame")
+    return np.frombuffer(r.stdout[: w * h * 3], np.uint8).reshape(h, w, 3)
 
 
 def save_choice(project: Project, choice: str) -> None:

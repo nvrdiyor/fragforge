@@ -507,6 +507,17 @@ CHIP_ORDER = ("marker", "lol_pentakill", "lol_quadrakill", "lol_baron_steal", "d
               "lol_first_blood", "laughter", "chat_spike", "chat_reactions", "df_kill", "lol_kill", "keyword",
               "scream", "shouting", "cheering", "llm_explanation", "steady_explanation", "chorus", "drop",
               "pause_then_burst", "loudness_spike", "fast_speech", "df_death", "lol_death", "df_extract_failed")
+# FragForge: PUBG + CS2 chips, slotted in by how strong they are
+for _after, _codes in (("marker", ("cs2_ace", "pubg_chicken_dinner")), ("lol_triplekill", ("cs2_clutch",)),
+                       ("df_multikill", ("pubg_multikill", "cs2_multikill")),
+                       ("lol_first_blood", ("pubg_headshot", "cs2_headshot", "cs2_match_win")),
+                       ("lol_kill", ("pubg_kill", "cs2_kill", "pubg_knock")),
+                       ("df_extract_failed", ("pubg_death", "cs2_death", "cs2_match_loss"))):
+    _i = CHIP_ORDER.index(_after) + 1
+    CHIP_ORDER = CHIP_ORDER[:_i] + _codes + CHIP_ORDER[_i:]
+COUNT_CHIPS = ("df_multikill", "pubg_multikill", "cs2_multikill", "cs2_ace", "cs2_clutch")
+KILL_CHIPS = {"df_kill": ("df_multikill",), "pubg_kill": ("pubg_multikill", "pubg_headshot"),
+              "cs2_kill": ("cs2_multikill", "cs2_ace", "cs2_clutch", "cs2_headshot")}
 
 
 def reason_chips(cand: dict, n: int = 3) -> list[dict]:
@@ -521,16 +532,21 @@ def reason_chips(cand: dict, n: int = 3) -> list[dict]:
             best[code] = r
     if "lol_kill" in best and any(k in best for k in ("lol_doublekill", "lol_triplekill", "lol_quadrakill", "lol_pentakill")):
         best.pop("lol_kill")
-    if "df_kill" in best and "df_multikill" in best:
-        best.pop("df_kill")
+    for kill, bigger in KILL_CHIPS.items():
+        if kill in best and any(b in best for b in bigger):
+            best.pop(kill)
     if "loudness_spike" in best and ("shouting" in best or "scream" in best):
         best.pop("loudness_spike")
     out = []
     for code in sorted(best, key=CHIP_ORDER.index)[:n]:
         r = best[code]
         chip: dict = {"code": code}
-        if code in ("keyword", "df_multikill") and r.get("value"):
+        if (code == "keyword" or code in COUNT_CHIPS) and r.get("value"):
             chip["value"] = str(r["value"])[:24]
+        if r.get("confirmed") is not None:  # FragForge: confirmed by the game screen, or a guess
+            chip["confirmed"] = bool(r["confirmed"])
+            if r.get("confidence") is not None:
+                chip["confidence"] = round(float(r["confidence"]), 2)
         if r.get("count") and int(r["count"]) > 1 and code not in ("keyword",):
             chip["count"] = int(r["count"])
         out.append(chip)

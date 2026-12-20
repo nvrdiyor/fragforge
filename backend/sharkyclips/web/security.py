@@ -166,7 +166,7 @@ def check(method: str, path: str, headers: Headers) -> tuple[int, str, str] | No
     """None = let it through; else (status, code, message)."""
     host = headers.get("host") or ""
     if not host_allowed(host):
-        return 421, "bad_host", "Unknown host name. Open SharkyClips at http://127.0.0.1 or http://localhost."
+        return 421, "bad_host", "Unknown host name. Open FragForge at http://127.0.0.1 or http://localhost."
     origin = headers.get("origin")
     site = (headers.get("sec-fetch-site") or "").lower()
     mode = (headers.get("sec-fetch-mode") or "").lower()
@@ -177,7 +177,7 @@ def check(method: str, path: str, headers: Headers) -> tuple[int, str, str] | No
         if cross:
             return 403, "cross_origin", "Requests from other websites are blocked."
         if is_api and not token_ok(headers.get(TOKEN_HEADER)):
-            return 403, "csrf", "Missing or wrong SharkyClips token. Reload the page."
+            return 403, "csrf", "Missing or wrong FragForge token. Reload the page."
         return None
     if is_api and cross and not (mode == "navigate" and path.startswith(NAVIGABLE_API)):
         return 403, "cross_origin", "Requests from other websites are blocked."

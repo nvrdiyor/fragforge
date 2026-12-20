@@ -306,7 +306,7 @@ def api_music_audio(name: str):
 def api_music_open(request: Request) -> dict:
     """Open the music folder in Explorer / Finder (only from this computer)."""
     if not _app()._is_local(request):
-        raise SharkyClipsError("The folder can only be opened on the computer running SharkyClips.")
+        raise SharkyClipsError("The folder can only be opened on the computer running FragForge.")
     path = str(music.folder())
     opener = {"win32": "explorer", "darwin": "open"}.get(sys.platform, "xdg-open")
     subprocess.Popen([opener, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **no_window())  # noqa: S603

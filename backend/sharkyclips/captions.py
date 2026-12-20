@@ -143,7 +143,7 @@ def split_lines(card: list[dict], lang: str | None, max_chars: int, max_lines: i
 # Speaker colours (#RRGGBB): me = the style's own colour; friends get these.
 SPEAKER_COLORS = {"f1": "#7FD6FF", "f2": "#FF9ED8", "f3": "#B8F27A", "f4": "#FFC46B"}
 DEFAULT_NAMES = {
-    "en": ("Me", "Friend"), "tr": ("Ben", "Arkadaş"), "de": ("Ich", "Freund"), "hu": ("Én", "Barát"),
+    "uz": ("Men", "Doʻst"), "en": ("Me", "Friend"), "tr": ("Ben", "Arkadaş"), "de": ("Ich", "Freund"), "hu": ("Én", "Barát"),
     "ru": ("Я", "Друг"), "ar": ("أنا", "صديق"), "zh": ("我", "朋友"),
 }
 

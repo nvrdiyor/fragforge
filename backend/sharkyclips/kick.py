@@ -192,13 +192,13 @@ def resolve(url: str, http=None) -> dict:
     creator = (pb.get("video_session") or {}).get("creator_id")
     if err or not creator:
         raise SharkyClipsError("Kick won't play this VOD without an account (subscriber-only, deleted or expired).",
-                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.")
+                               "FragForge doesn't log in to sites. Download the video yourself and import the file.")
     v = _vod_entry(http, creator, link.id)
     ch = v.get("channel") or {}
     m3u8 = (pb.get("playback_url") or {}).get("vod")
     if not m3u8:
         raise SharkyClipsError("This Kick VOD is for subscribers only.",
-                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.")
+                               "FragForge doesn't log in to sites. Download the video yourself and import the file.")
     return {"id": link.id, "title": v.get("title") or link.id, "duration": v.get("duration"),
             "uploader": ch.get("username"), "uploader_id": ch.get("slug") or link.channel,
             "upload_date": _date(v.get("start_time")), "extractor_key": "KickVOD",

@@ -164,7 +164,7 @@ def save_sample(src: Path, source: str) -> dict:
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, **no_window())
     if r.returncode != 0 or not tmp.is_file():
         tmp.unlink(missing_ok=True)
-        raise SharkyClipsError("This file has no sound SharkyClips can read.", "Record again or pick an audio / video file.")
+        raise SharkyClipsError("This file has no sound FragForge can read.", "Record again or pick an audio / video file.")
     import soundfile
 
     x, sr = soundfile.read(str(tmp), dtype="float32")

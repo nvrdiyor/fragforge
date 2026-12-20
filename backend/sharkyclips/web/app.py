@@ -73,7 +73,7 @@ class ExplicitRequests:
         else:
             await self.app(scope, receive, send)
 _DOCS = os.environ.get("SHARKYCLIPS_API_DOCS") == "1"  # 1.2.52: the API browser only on request
-app = FastAPI(title="SharkyClips", version=__version__, docs_url="/api/docs" if _DOCS else None, redoc_url=None,
+app = FastAPI(title="FragForge", version=__version__, docs_url="/api/docs" if _DOCS else None, redoc_url=None,
               openapi_url="/openapi.json" if _DOCS else None)
 app.state.lan_url = None
 app.add_middleware(LanGuard)  # optional access PIN for other devices (--lan)
@@ -555,7 +555,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
         project = get_project(project_id)
         live = state.live_upload(project, cid)
         if live:  # e.g. the other A/B variant was uploaded meanwhile
-            raise SharkyClipsError("This clip is already on YouTube: SharkyClips uploads each clip once.",
+            raise SharkyClipsError("This clip is already on YouTube: FragForge uploads each clip once.",
                                    f"It is here: {live.get('url')}")
         jobs.update(job, stage="uploading", progress=0.0)
         key = f"{project_id}:{cid}:{path.name}:{path.stat().st_size}"
@@ -631,7 +631,7 @@ def _never_twice(project: Project, cid: str, job_id: str | None) -> None:
     """A clip goes to YouTube once: not again, and not its other A/B variant."""
     live = state.live_upload(project, cid)
     if live:
-        raise SharkyClipsError("This clip is already on YouTube: SharkyClips uploads each clip once.",
+        raise SharkyClipsError("This clip is already on YouTube: FragForge uploads each clip once.",
                                f"It is here: {live.get('url')} (the A/B test compares hook styles across different clips).")
     for j in jobs.jobs():
         if (j.kind == "upload" and j.project_id == project.id and j.params.get("clip_id") == cid
@@ -939,7 +939,7 @@ def api_licenses() -> dict:
     from .. import dub, imagegen
     from ..voices import align
 
-    return {"app": {"name": "SharkyClips", "version": __version__, "license": "MIT"},
+    return {"app": {"name": "FragForge", "version": __version__, "license": "MIT"},
             "groups": [{"id": "voice", "items": dub.LICENSES}, {"id": "covers", "items": imagegen.LICENSES},
                        {"id": "swears", "items": align.LICENSES}]}
 
@@ -986,7 +986,7 @@ def api_dev_clear(request: Request) -> dict:
     from .. import welcome
 
     if not _is_local(request):
-        raise HTTPException(403, "Only the computer running SharkyClips can do this.")
+        raise HTTPException(403, "Only the computer running FragForge can do this.")
     welcome.clear_dev_flag()
     return welcome.app_state()
 
@@ -1017,6 +1017,8 @@ def _settings_view() -> dict:
             "auto_analyze": cfg.get("auto_analyze") is not False,
             "fast_analysis": bool(cfg.get("fast_analysis")),
             "glossary": [str(t) for t in glossary],
+            "game_nicknames": {g: str((cfg.get("game_nicknames") or {}).get(g) or "") for g in NICK_GAMES}
+            if isinstance(cfg.get("game_nicknames"), dict) else {g: "" for g in NICK_GAMES},
             "ui_motion": cfg.get("ui_motion") if cfg.get("ui_motion") in MOTION else "full",
             "youtube_daily_quota": int(cfg.get("youtube_daily_quota") or 10000),
             "full_upload_default": cfg.get("full_upload_default") is not False,
@@ -1025,6 +1027,7 @@ def _settings_view() -> dict:
 
 
 MOTION = ("full", "reduced", "off")
+NICK_GAMES = ("pubg", "cs2")  # FragForge: the streamer's in-game name per game (kill feed)
 
 
 PERF_BOOLS = ("perf_pause_fullscreen", "perf_pause_video", "perf_pause_busy", "perf_idle_only")
@@ -1132,6 +1135,14 @@ def api_settings_put(body: dict) -> dict:
                 terms.append(t)
         old = config.get("glossary")
         changes["glossary"] = {**old, "all": terms[:500]} if isinstance(old, dict) else terms[:500]
+    if "game_nicknames" in body:
+        names = body["game_nicknames"] if isinstance(body["game_nicknames"], dict) else {}
+        old = config.get("game_nicknames")
+        cur = dict(old) if isinstance(old, dict) else {}
+        for g in NICK_GAMES:
+            if g in names:
+                cur[g] = " ".join(str(names[g] or "").split())[:32]
+        changes["game_nicknames"] = cur
     if "ui_motion" in body:
         if body["ui_motion"] not in MOTION:
             raise SharkyClipsError(f"Unknown animation setting '{body['ui_motion']}'.")
@@ -1198,7 +1209,7 @@ def api_quit(request: Request) -> dict:
     host = request.client.host if request.client else ""
     # The custom header can't be sent by other web pages (CORS preflight), only by the tray.
     if host not in ("127.0.0.1", "::1", "localhost", "testclient") or (request.headers.get("x-sharkyclips") or request.headers.get("x-clipforge")) != "quit":
-        raise HTTPException(403, "Only this computer can quit SharkyClips.")
+        raise HTTPException(403, "Only this computer can quit FragForge.")
     if jobs.busy():
         try:
             from .. import llm
@@ -1448,7 +1459,7 @@ def api_queue_clear() -> dict:
 def api_shutdown(body: dict, request: Request) -> dict:
     enabled = bool(body.get("enabled"))
     if enabled and not _is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can turn on automatic shutdown.")
+        raise SharkyClipsError("Only the computer running FragForge can turn on automatic shutdown.")
     return power.set_enabled(enabled)
 
 
@@ -1525,7 +1536,7 @@ def api_create(body: dict, request: Request) -> dict:
         check_public_url(source)  # 1.2.52: SSRF (also checked again in ingest)
     if not is_url(source):
         if not _is_local(request):
-            raise SharkyClipsError("Local file paths only work on the computer running SharkyClips.",
+            raise SharkyClipsError("Local file paths only work on the computer running FragForge.",
                                    "Upload the file instead.")
         if not Path(source).expanduser().is_file():
             raise SharkyClipsError(f"File not found: {source}")
@@ -2156,7 +2167,7 @@ async def api_youtube_client(request: Request) -> dict:
     from .. import youtube
 
     if not _is_local(request):
-        raise HTTPException(403, "Only the computer running SharkyClips can do this.")
+        raise HTTPException(403, "Only the computer running FragForge can do this.")
     raw = await request.body()
     if len(raw) > 64 * 1024:
         raise SharkyClipsError("That file is too big for an OAuth client JSON.",
@@ -2183,7 +2194,7 @@ def api_youtube_client_delete(request: Request) -> dict:
     from .. import youtube
 
     if not _is_local(request):
-        raise HTTPException(403, "Only the computer running SharkyClips can do this.")
+        raise HTTPException(403, "Only the computer running FragForge can do this.")
     youtube.remove_client()
     return _yt_view()
 
@@ -2195,7 +2206,7 @@ def api_youtube_shared_reload(request: Request) -> dict:
     from .. import youtube
 
     if not _is_local(request):
-        raise HTTPException(403, "Only the computer running SharkyClips can do this.")
+        raise HTTPException(403, "Only the computer running FragForge can do this.")
     return {**_yt_view(), "reload": youtube.reload_shared()}
 
 
@@ -2206,7 +2217,7 @@ def api_youtube_connect(request: Request, body: dict | None = None) -> dict:
     from .. import ytconnect
 
     if not _is_local(request):
-        raise SharkyClipsError("Connect YouTube on the computer running SharkyClips.",
+        raise SharkyClipsError("Connect YouTube on the computer running FragForge.",
                                "Google sends the sign-in back to that computer's own address.")
     return ytconnect.start(open_browser=(body or {}).get("open", True) is not False)
 
@@ -2224,7 +2235,7 @@ def api_youtube_connect_cancel(flow_id: str, request: Request) -> dict:
     from .. import ytconnect
 
     if not _is_local(request):
-        raise HTTPException(403, "Only the computer running SharkyClips can do this.")
+        raise HTTPException(403, "Only the computer running FragForge can do this.")
     ytconnect.cancel(flow_id)
     return ytconnect.get(flow_id)
 
@@ -2234,7 +2245,7 @@ def api_youtube_channel(body: dict, request: Request) -> dict:
     from .. import youtube
 
     if not _is_local(request):
-        raise HTTPException(403, "Only the computer running SharkyClips can do this.")
+        raise HTTPException(403, "Only the computer running FragForge can do this.")
     youtube.select_channel(str(body.get("id") or ""))
     return _yt_view()
 
@@ -2260,7 +2271,7 @@ def api_youtube_disconnect(request: Request) -> dict:
     from .. import youtube
 
     if not _is_local(request):
-        raise HTTPException(403, "Only the computer running SharkyClips can do this.")
+        raise HTTPException(403, "Only the computer running FragForge can do this.")
     youtube.disconnect()
     return _yt_view()
 
@@ -2469,9 +2480,9 @@ def api_update_apply(request: Request) -> dict:
     from .. import updater
 
     if not _is_local(request):
-        raise SharkyClipsError("Updates can only be started on the computer running SharkyClips.")
+        raise SharkyClipsError("Updates can only be started on the computer running FragForge.")
     if any(j.kind != "update" for j in jobs.jobs() if j.status in ACTIVE):
-        raise SharkyClipsError("SharkyClips is busy.", "Wait until the running jobs are finished (or cancel them), "
+        raise SharkyClipsError("FragForge is busy.", "Wait until the running jobs are finished (or cancel them), "
                                                    "then update.")
 
     def run(job: Job):
@@ -2485,7 +2496,7 @@ def api_update_restart(request: Request) -> dict:
     from .. import procs, updater
 
     if not _is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can restart it.")
+        raise SharkyClipsError("Only the computer running FragForge can restart it.")
     if not _supervised():
         return {"restarting": False}
     # A hard exit (ffmpeg & co. first): a normal one could hang with Whisper on the GPU, and

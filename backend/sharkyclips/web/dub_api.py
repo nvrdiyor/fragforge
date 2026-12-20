@@ -31,7 +31,7 @@ def api_profile() -> dict:
 @router.post("/api/voice/consent")
 def api_consent(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Set up your voice on the computer running SharkyClips.")
+        raise SharkyClipsError("Set up your voice on the computer running FragForge.")
     if body.get("own_voice") is not True or body.get("no_others") is not True:
         raise SharkyClipsError("Tick both boxes to confirm.")
     return dub.give_consent(str(body.get("name") or ""))
@@ -41,7 +41,7 @@ def api_consent(body: dict, request: Request) -> dict:
 async def api_sample(request: Request, source: str = "file") -> dict:
     """The user's own recording (browser microphone) or a file they picked: raw body."""
     if not _app()._is_local(request):
-        raise SharkyClipsError("Record your voice on the computer running SharkyClips.")
+        raise SharkyClipsError("Record your voice on the computer running FragForge.")
     data = await request.body()
     if not data:
         raise SharkyClipsError("The recording is empty.", "Allow the microphone and speak for 10-20 seconds.")

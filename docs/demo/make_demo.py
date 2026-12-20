@@ -28,7 +28,7 @@ import numpy as np
 
 SR = 48000
 REPO = Path(__file__).resolve().parents[2]
-LOGO = REPO / "assets" / "icon" / "sharkyclips.png"
+LOGO = REPO / "assets" / "icon" / "fragforge.png"
 
 # Seven rounds of a made-up arena shooter, 52 s each: calm talk, one big moment, the cool-down.
 # Per round: (seconds into the round, text, excited?); the big moment's explosions at BOOM_AT.

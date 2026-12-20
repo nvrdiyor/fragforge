@@ -130,12 +130,12 @@ def _download_error(exc: Exception, url: str) -> SharkyClipsError:
     if any(m in text.lower() for m in _LOGIN_MARKERS):
         return SharkyClipsError(
             f"This video needs a signed-in account (age-restricted, private or members-only): {first}",
-            "SharkyClips doesn't log in to sites. Download the video yourself, then run: "
+            "FragForge doesn't log in to sites. Download the video yourself, then run: "
             'python cli.py ingest "path/to/video.mp4"')
     hint = "Update yt-dlp (sites change often): " + pip_hint("yt-dlp[default]")
     if kick.is_kick(url):
         hint = ("Kick may have changed its site: " + hint[0].lower() + hint[1:]
-                + "\nSubscriber-only VODs can't be downloaded (SharkyClips doesn't log in).")
+                + "\nSubscriber-only VODs can't be downloaded (FragForge doesn't log in).")
     if "youtu" in url and not js_runtimes():
         hint += "\nYouTube also needs a JavaScript runtime: install Deno or Node.js."
     return SharkyClipsError(f"Download failed: {text[:500]}", hint)

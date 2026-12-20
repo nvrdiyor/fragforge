@@ -1,11 +1,158 @@
 # Changelog
 
-All notable changes to SharkyClips (called ClipForge before 1.2.1). The format follows
+All notable changes to FragForge. FragForge starts at 1.2.53 and is built on SharkyClips (MIT,
+called ClipForge before 1.2.1): the entries up to 1.2.52 are SharkyClips' own history. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Every update bumps the patch version by 0.0.1.
 
 Each entry is in English, then Turkish; short summaries in the other UI languages follow in
 `<!-- lang:xx -->` blocks. The app's "What's new" window shows the block of the UI language.
+
+## [1.2.53] - 2026-12-20
+### FragForge: PLAY. FRAG. CREATE.
+- **SharkyClips is now FragForge**, made for PUBG and Counter-Strike 2 creators: new name, new
+  logo and icon, new loading screen, new desktop shortcut. Your projects, settings and clips stay
+  where they are; old SharkyClips shortcuts are renamed by themselves. FragForge is built on the
+  open-source SharkyClips (MIT license), and the app says so in its footer.
+- **Uzbek interface.** FragForge speaks Oʻzbekcha by default (Latin script), including the
+  installer. The other 7 languages are still in Settings.
+- **PUBG: Battlegrounds.** Kills, knocks, headshots and multikills are read from the
+  "YOU KILLED / YOU KNOCKED OUT" message under the crosshair, the win from the Chicken Dinner screen.
+- **Counter-Strike 2.** Your own kills and deaths come from the red-framed kill-feed rows,
+  2K-4K and aces are split into rounds by the round timer. A clutch can't be checked from the
+  screen, so it is only ever shown as a guess.
+- **Confirmed or a guess, you always see which.** Events the game showed get a ✓; AI guesses
+  (a sound, a possible clutch) show how sure they are, e.g. ~35%, on a dashed chip. Titles and
+  hashtags never name a guessed event, and a sound alone is never a confirmed kill.
+- **Your in-game name (optional).** Settings > In-game names: with it, your kills in the kill feed
+  are told apart from other players' for sure.
+- **GTX cards.** On GTX 10xx cards (no fast FP16) speech recognition now picks the int8 setup
+  by itself.
+- PUBG and CS2 detection was tested on synthetic frames, not yet on real gameplay videos: if a
+  box is off, fix it in a project under Game > HUD boxes.
+
+<!-- lang:tr -->
+**Türkçe**
+
+### FragForge: PLAY. FRAG. CREATE.
+- **SharkyClips artık FragForge**, PUBG ve Counter-Strike 2 içerik üreticileri için: yeni ad,
+  yeni logo ve simge, yeni açılış ekranı, yeni masaüstü kısayolu. Projelerin, ayarların ve
+  kliplerin yerinde kalır; eski SharkyClips kısayolları kendiliğinden yeniden adlandırılır.
+  FragForge açık kaynaklı SharkyClips (MIT lisansı) üzerine kurulu ve uygulama bunu alt bilgide söylüyor.
+- **Özbekçe arayüz.** FragForge varsayılan olarak Özbekçe (Latin alfabesi) konuşuyor, kurulum dahil.
+  Diğer 7 dil Ayarlar'da duruyor.
+- **PUBG: Battlegrounds.** Kill, knock, kafadan vuruş ve çoklu kill'ler nişangahın altındaki
+  "YOU KILLED / YOU KNOCKED OUT" mesajından, galibiyet Chicken Dinner ekranından okunur.
+- **Counter-Strike 2.** Kendi kill ve ölümlerin kill akışındaki kırmızı çerçeveli satırlardan
+  gelir; 2K-4K ve ace raund sayacıyla raundlara ayrılır. Clutch ekrandan doğrulanamadığı için
+  her zaman yalnızca tahmin olarak gösterilir.
+- **Doğrulanmış mı tahmin mi, her zaman görürsün.** Oyunun gösterdiği olaylar ✓ alır; yapay zekâ
+  tahminleri (bir ses, olası bir clutch) ne kadar emin olduklarını gösterir (ör. ~%35, kesikli
+  çerçevede). Başlık ve etiketler tahmin edilen bir olayı asla yazmaz, tek başına bir ses asla
+  doğrulanmış kill sayılmaz.
+- **Oyun içi adın (isteğe bağlı).** Ayarlar > Oyun içi adlar: yazarsan kill akışındaki kill'lerin
+  diğer oyuncularınkinden kesin olarak ayrılır.
+- **GTX kartlar.** GTX 10xx kartlarda (hızlı FP16 yok) konuşma tanıma artık int8 kurulumunu kendisi seçer.
+- PUBG ve CS2 algılama sentetik karelerde denendi, henüz gerçek oyun videolarında değil: bir kutu
+  kaymışsa projede Oyun > Arayüz kutuları'ndan düzelt.
+
+<!-- lang:uz -->
+**Oʻzbekcha**
+
+### FragForge: PLAY. FRAG. CREATE.
+- **SharkyClips endi FragForge** — PUBG va Counter-Strike 2 kontent yaratuvchilari uchun: yangi
+  nom, yangi logo va belgi, yangi yuklanish ekrani, yangi ish stoli yorligʻi. Loyihalaringiz,
+  sozlamalaringiz va kliplaringiz joyida qoladi; eski SharkyClips yorliqlari oʻzi qayta nomlanadi.
+  FragForge ochiq kodli SharkyClips (MIT litsenziyasi) asosida qurilgan, dastur buni pastki qatorda aytadi.
+- **Oʻzbekcha interfeys.** FragForge sukut boʻyicha oʻzbek tilida (lotin yozuvi), oʻrnatuvchi ham.
+  Qolgan 7 til Sozlamalarda.
+- **PUBG: Battlegrounds.** Kill, nokdaun, headshot va multikillar nishon ostidagi
+  “YOU KILLED / YOU KNOCKED OUT” xabaridan, gʻalaba esa Chicken Dinner ekranidan oʻqiladi.
+- **Counter-Strike 2.** Oʻz kill va oʻlimlaringiz kill feeddagi qizil ramkali qatorlardan olinadi;
+  2K–4K va ace raund taymeri yordamida raundlarga ajratiladi. Clutchni ekrandan tekshirib
+  boʻlmaydi, shuning uchun u doim faqat taxmin sifatida koʻrsatiladi.
+- **Tasdiqlanganmi yoki taxminmi — doim koʻrinadi.** Oʻyin koʻrsatgan hodisalar ✓ oladi; AI
+  taxminlari (ovoz, ehtimoliy clutch) ishonch foizi bilan (masalan ~35%) chiziqli ramkada chiqadi.
+  Sarlavha va heshteglar taxmin qilingan hodisani hech qachon yozmaydi, yolgʻiz ovoz hech qachon
+  tasdiqlangan kill hisoblanmaydi.
+- **Oʻyindagi nikingiz (ixtiyoriy).** Sozlamalar > Oʻyindagi nikingiz: yozsangiz, kill feeddagi
+  killaringiz boshqa oʻyinchilarnikidan aniq ajratiladi.
+- **GTX kartalar.** GTX 10xx kartalarda (tez FP16 yoʻq) nutqni tanish endi int8 rejimini oʻzi tanlaydi.
+- PUBG va CS2 aniqlash sunʼiy kadrlarda sinaldi, haqiqiy oʻyin videolarida hali emas: ramka
+  joyidan siljigan boʻlsa, loyihada Oʻyin > HUD ramkalari boʻlimida tuzating.
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+### FragForge: PLAY. FRAG. CREATE.
+- **SharkyClips heißt jetzt FragForge**, gemacht für PUBG- und Counter-Strike-2-Creator: neuer
+  Name, neues Logo, neuer Startbildschirm. Projekte, Einstellungen und Clips bleiben, wo sie sind.
+  Basiert auf dem Open-Source-Projekt SharkyClips (MIT).
+- Oberfläche standardmäßig auf Usbekisch; die anderen Sprachen sind in den Einstellungen.
+- **PUBG:** Kills, Knocks, Kopfschüsse, Multikills und Chicken Dinner. **CS2:** eigene Kills und
+  Tode aus den rot umrandeten Killfeed-Zeilen, 2K-4K und Ace pro Runde; ein Clutch ist immer nur eine Schätzung.
+- Bestätigte Ereignisse tragen ein ✓, KI-Schätzungen zeigen ihre Sicherheit (z. B. ~35 %).
+- Noch nicht mit echten Spielvideos getestet: Boxen unter Spiel > HUD-Boxen anpassen.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+### FragForge: PLAY. FRAG. CREATE.
+- **A SharkyClips mostantól FragForge**, PUBG és Counter-Strike 2 tartalomkészítőknek: új név,
+  új logó, új betöltőképernyő. A projektek, beállítások és klipek maradnak. A nyílt forrású
+  SharkyClips (MIT) alapján készült.
+- Alapértelmezett nyelv: üzbég; a többi nyelv a Beállításokban.
+- **PUBG:** killek, leütések, fejlövések, multikillek és Chicken Dinner. **CS2:** saját killek és
+  halálok a piros keretes killfeed-sorokból, 2K-4K és ace körönként; a clutch mindig csak becslés.
+- A megerősített események ✓ jelet kapnak, az MI-becslések a biztonságukat mutatják (pl. ~35%).
+- Valódi játékvideókon még nincs tesztelve: a kereteket a Játék > HUD-keretek alatt igazíthatod.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+### FragForge: PLAY. FRAG. CREATE.
+- **SharkyClips теперь называется FragForge** и сделан для авторов контента по PUBG и
+  Counter-Strike 2: новое имя, логотип и экран загрузки. Проекты, настройки и клипы остаются на
+  месте. Основано на открытом проекте SharkyClips (MIT).
+- Язык интерфейса по умолчанию — узбекский; остальные языки в настройках.
+- **PUBG:** убийства, нокдауны, хедшоты, мультикиллы и Chicken Dinner. **CS2:** ваши убийства и
+  смерти по строкам килфида в красной рамке, 2K-4K и эйс по раундам; клатч — всегда только догадка.
+- Подтверждённые события отмечены ✓, догадки ИИ показывают уверенность (например, ~35%).
+- На реальных игровых видео ещё не проверено: рамки можно поправить в разделе Игра > Рамки интерфейса.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+### FragForge: PLAY. FRAG. CREATE.
+- **أصبح SharkyClips الآن FragForge** لصنّاع محتوى PUBG وCounter-Strike 2: اسم وشعار وشاشة
+  تحميل جديدة. تبقى مشاريعك وإعداداتك ومقاطعك في مكانها. مبني على مشروع SharkyClips مفتوح المصدر (MIT).
+- لغة الواجهة الافتراضية هي الأوزبكية؛ اللغات الأخرى في الإعدادات.
+- **PUBG:** القتل والإسقاط والطلقات في الرأس والقتل المتعدد وChicken Dinner. **CS2:** عمليات قتلك
+  وموتك من صفوف سجل القتل ذات الإطار الأحمر، و2K-4K وAce لكل جولة؛ الكلاتش تخمين دائمًا.
+- الأحداث المؤكدة تحمل ✓، وتخمينات الذكاء الاصطناعي تعرض مدى ثقتها (مثل ~35%).
+- لم يُختبر بعد على فيديوهات لعب حقيقية: عدّل المربعات من اللعبة > مربعات الواجهة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+### FragForge: PLAY. FRAG. CREATE.
+- **SharkyClips 现更名为 FragForge**，专为 PUBG 和 Counter-Strike 2 创作者打造：新名称、新标志、
+  新启动画面。你的项目、设置和片段都保留原处。基于开源项目 SharkyClips（MIT）。
+- 默认界面语言为乌兹别克语；其他语言在设置中。
+- **PUBG：** 击杀、击倒、爆头、连杀和吃鸡。**CS2：** 从红框击杀信息行识别你自己的击杀和阵亡，
+  按回合识别 2K-4K 和 ACE；残局始终只是推测。
+- 已确认的事件带 ✓，AI 推测会显示置信度（如 ~35%）。
+- 尚未用真实游戏视频测试：可在 游戏 > 界面框 中调整。
+
+</details>
 
 ## [1.2.52] - 2026-11-18
 ### Security update

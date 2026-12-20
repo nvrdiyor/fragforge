@@ -15,6 +15,7 @@ import re
 import cv2
 import numpy as np
 
+from . import feed
 from .frames import Frame
 from .ocr import Reader
 from .presets import Box
@@ -76,6 +77,18 @@ def read_lines(reader: Reader, img: np.ndarray, max_lines: int = 3) -> list[str]
     return texts
 
 
+def read_lines_conf(reader: Reader, img: np.ndarray, max_lines: int = 3) -> list[tuple[str, float]]:
+    """read_lines() with the OCR confidence of each line (FragForge: shown as event confidence)."""
+    out = []
+    for x0, y0, x1, y1 in text_rows(img, min_h=max(6, img.shape[0] // 12))[:max_lines]:
+        pad = 4
+        line = img[max(0, y0 - pad):y1 + pad + 1, max(0, x0 - 2 * pad):x1 + 2 * pad + 1]
+        text, conf = reader.line(line)
+        if text.strip() and conf >= 0.5:
+            out.append((text, round(float(conf), 3)))
+    return out
+
+
 def changed_pixels(a: np.ndarray, b: np.ndarray, level: int = 40) -> int:
     return int(np.count_nonzero(cv2.absdiff(a, b) > level))
 
@@ -105,9 +118,10 @@ ICON_OFF = 0.6
 
 class Scanner:
     def __init__(self, game: str, boxes: dict[str, Box], reader: Reader, start: float, end: float,
-                 templates: dict[str, np.ndarray] | None = None):
+                 templates: dict[str, np.ndarray] | None = None, nickname: str = ""):
         self.game, self.boxes, self.reader, self.start, self.end = game, boxes, reader, start, end
         self.templates = templates or {}
+        self.nickname = nickname
         self.obs: list[dict] = []  # raw observations
         self.reads: list[dict] = []  # every OCR read (debug view)
         self.portraits: list[np.ndarray] = []
@@ -128,6 +142,15 @@ class Scanner:
         self._portrait_last = -999.0
         self._hud_edges = 0.0
         self._hud_low = 0
+        # PUBG / CS2 (FragForge)
+        self._msg_base = 0.0
+        self._msg_until = self._msg_next = -1.0
+        self._msg_last_trigger = -99.0
+        self._feed_prev: np.ndarray | None = None
+        self._feed_next = -1.0
+        self._novel = feed.NoveltyTracker()
+        self._timer: tuple[float, float] | None = None  # (round seconds left, video time read)
+        self._timer_next = -1.0
         # Delta Force
         self._icon_on: dict[str, bool] = {}
         self._icon_low: dict[str, int] = {}
@@ -182,6 +205,123 @@ class Scanner:
             self._lol(fr)
         elif self.game == "delta_force":
             self._df(fr)
+        elif self.game == "pubg":
+            self._pubg(fr)
+        elif self.game == "cs2":
+            self._cs2(fr)
+
+    # ------------------------------------------------------------ PUBG (FragForge)
+
+    def _pubg(self, fr: Frame) -> None:
+        cut = self._scene_cut(fr)
+        self._pubg_message(fr)
+        if self.nickname:
+            self._pubg_feed(fr)
+        self._screen_check(fr, cut)
+
+    def _pubg_message(self, fr: Frame) -> None:
+        """The kill / knock message under the crosshair. Cheap test on every frame: thin bright
+        strokes (white top-hat) jump up when a message appears; then the lines are read 3 times
+        (once a second), so the kill counter and the "headshot" word are not missed."""
+        t = fr.t
+        crop = self.boxes["kill_msg"].crop(fr.y)
+        small = cv2.resize(crop, (max(8, crop.shape[1] // 2), max(8, crop.shape[0] // 2)), interpolation=cv2.INTER_AREA)
+        k = max(9, small.shape[0] // 6) | 1
+        hat = cv2.morphologyEx(small, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)))
+        strokes = float(np.count_nonzero(hat > 60))
+        floor = small.size / 250
+        if strokes > max(floor, 2.5 * self._msg_base) and t > self._msg_until and t - self._msg_last_trigger > 2:
+            self._msg_until, self._msg_next = t + 2.2, t
+            self._msg_last_trigger = t
+        self._msg_base = 0.9 * self._msg_base + 0.1 * strokes
+        if self._msg_next <= t <= self._msg_until:
+            lines = read_lines_conf(self.reader, crop, max_lines=3)
+            joined = " ".join(x for x, _ in lines)
+            self._read(t, "kill_msg", joined, "lines")
+            # One observation per line (a knock and a kill can be stacked); "all" keeps the
+            # whole read for the kill counter / "headshot" on a line of their own.
+            for text, conf in lines:
+                self.obs.append({"t": t, "kind": "text", "region": "kill_msg", "text": text, "all": joined,
+                                 "conf": conf})
+            self._msg_next = t + 1.0
+
+    def _pubg_feed(self, fr: Frame) -> None:
+        """Kill feed lines (only with the streamer's in-game name: it tells their kills apart)."""
+        t = fr.t
+        if t < self._feed_next:
+            return
+        crop = self.boxes["killfeed"].crop(fr.y)
+        prev = self._feed_prev
+        if prev is not None and changed_pixels(crop, prev) < max(20, crop.size // 300):
+            return
+        self._feed_prev = crop.copy()
+        self._feed_next = t + 1.0
+        lines = read_lines_conf(self.reader, crop, max_lines=5)
+        self._read(t, "killfeed", " | ".join(x for x, _ in lines), "lines")
+        if lines:
+            self.obs.append({"t": t, "kind": "feed", "texts": [x for x, _ in lines], "confs": [c for _, c in lines]})
+
+    # ------------------------------------------------------------ Counter-Strike 2 (FragForge)
+
+    def _cs2(self, fr: Frame) -> None:
+        cut = self._scene_cut(fr)
+        self._cs2_timer(fr)
+        self._cs2_feed(fr)
+        self._screen_check(fr, cut)
+
+    def _round_left(self, t: float) -> float | None:
+        """Round timer at video time t (from the last reading, counting down)."""
+        if self._timer is None or t - self._timer[1] > 12:
+            return None
+        return round(self._timer[0] - (t - self._timer[1]), 1)
+
+    def _cs2_timer(self, fr: Frame) -> None:
+        t = fr.t
+        if t < self._timer_next:
+            return
+        self._timer_next = t + 3.0
+        crop = self.boxes["timer"].crop(fr.y)
+        big = cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) if crop.shape[0] < 48 else crop
+        rows = text_rows(big, min_h=max(6, big.shape[0] // 6))
+        if not rows:
+            return
+        x0, y0, x1, y1 = max(rows, key=lambda r: r[3] - r[1])
+        text, conf = self.reader.line(big[max(0, y0 - 4):y1 + 5, max(0, x0 - 8):x1 + 9])
+        self._read(t, "timer", text, "line")
+        sec = feed.parse_round_timer(text)
+        if sec is not None and conf >= 0.6:
+            prev = self._round_left(t)
+            self._timer = (sec, t)
+            if prev is None or abs(prev - sec) > 4:  # first reading, or a new round / freeze time
+                self.obs.append({"t": t, "kind": "timer", "sec": sec})
+
+    def _cs2_feed(self, fr: Frame) -> None:
+        """Kill feed rows that involve the streamer have a red frame. A cheap colour test on
+        the chroma plane first; rows are only cut out, compared and read when red is there."""
+        t = fr.t
+        box = self.boxes["killfeed"]
+        uv = fr.uv[box.y // 2:(box.y + box.h) // 2, box.x // 2:(box.x + box.w) // 2]
+        red = (uv[..., 1] > 165) & (uv[..., 0] < 125)
+        if int(np.count_nonzero(red)) < max(12, uv.shape[1] // 8):
+            return
+        img = bgr_crop(fr, box)
+        for row in feed.segment_rows(img):
+            score = feed.red_frame(img, row)
+            if score < 0.5:
+                continue
+            sig = feed.row_signature(img, row)
+            if not self._novel.is_new(sig, t):
+                continue
+            band = cv2.cvtColor(img[row.y0:row.y1, row.x0:row.x1], cv2.COLOR_BGR2GRAY)
+            big = cv2.resize(band, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) if band.shape[0] < 24 else band
+            text, conf = self.reader.line(big)
+            self._read(t, "killfeed", text, "line")
+            hs = None
+            tmpl = self.templates.get("headshot")
+            if tmpl is not None and band.shape[0] >= tmpl.shape[0] and band.shape[1] >= tmpl.shape[1]:
+                hs = round(float(cv2.matchTemplate(band, tmpl, cv2.TM_CCOEFF_NORMED).max()), 2)
+            self.obs.append({"t": t, "kind": "feed_row", "text": text, "conf": round(float(conf), 3),
+                             "red": round(score, 2), "timer": self._round_left(t), "hs": hs})
 
     # ------------------------------------------------------------ League of Legends
 

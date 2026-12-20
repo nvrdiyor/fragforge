@@ -58,7 +58,15 @@ GAME_EVENT_TEXT = {
     "df_multikill": "{n} kills in a row (multikill)", "df_kill": "kill", "df_revenge": "revenge kill",
     "df_knock": "knocked an enemy down", "df_revive": "revived a teammate", "df_assist": "assist",
     "df_death": "the streamer died", "df_extracted": "extracted successfully", "df_extract_failed": "extraction failed",
+    # FragForge: PUBG + CS2 (an event with confirmed=False is described as "possible ..., unconfirmed")
+    "pubg_kill": "kill", "pubg_headshot": "headshot kill", "pubg_knock": "knocked an enemy down",
+    "pubg_multikill": "{n} kills in a row (multikill)", "pubg_chicken_dinner": "won the match (Chicken Dinner)",
+    "pubg_death": "the streamer died",
+    "cs2_kill": "kill", "cs2_headshot": "headshot kill", "cs2_multikill": "{n} kills in one round",
+    "cs2_ace": "Ace ({n} kills in one round)", "cs2_clutch": "clutch ({n} kills, last one standing)",
+    "cs2_death": "the streamer died", "cs2_match_win": "match won", "cs2_match_loss": "match lost",
 }
+COUNT_TEXT_CODES = ("df_multikill", "pubg_multikill", "cs2_multikill", "cs2_ace", "cs2_clutch")
 
 
 def game_events_text(c: dict) -> str:
@@ -68,13 +76,15 @@ def game_events_text(c: dict) -> str:
         tmpl = GAME_EVENT_TEXT.get(r["code"])
         if not tmpl or r["code"] in ("lol_assist", "df_assist"):
             continue
-        if r["code"] == "df_multikill":
+        if r["code"] in COUNT_TEXT_CODES:
             txt = tmpl.format(n=r.get("value") or "several")
         elif r["code"].startswith("lol_") and r.get("value") and r["code"] not in ("lol_victory", "lol_defeat",
                                                                                      "lol_death"):
             txt = f"{tmpl} with {r['value']}"
         else:
             txt = tmpl
+        if r.get("confirmed") is False:  # a guess, never told as a fact
+            txt = f"possible {txt} (unconfirmed, {round(100 * float(r.get('confidence') or 0))}%)"
         out.append(f"{txt} at {r['t'] - c['start']:+.0f}s")
     return "; ".join(out)
 
@@ -442,6 +452,7 @@ TR_FORMAL = re.compile(r"\w+(?:mekte|makta)(?:dır|dir|dırlar|dirler)\b|\w+(?:m
 
 
 DESCRIPTION_QUESTIONS = {
+    "uz": "\"Sen boʻlganingda nima qilarding?\", \"Sizningcha, kim haq edi?\"",
     "tr": "\"Sen olsan ne yapardın?\", \"Sizce kim haklıydı?\"",
     "en": "\"What would you have done?\", \"Who was right here?\"",
     "de": "\"Was hättest du gemacht?\"", "hu": "\"Te mit csináltál volna?\"", "ru": "\"А ты бы что сделал?\"",

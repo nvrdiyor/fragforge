@@ -202,6 +202,7 @@ def outro_text(preset: dict) -> str:
 # and the socials block at the end of every description / caption. Config "channel_text".
 
 SOCIAL_HEADINGS = {
+    "uz": "🎮 Jonli efirlar va ijtimoiy tarmoqlar:",
     "tr": "🎮 Canlı Yayınlar & Sosyal Medya:",
     "en": "🎮 Live Streams & Social Media:",
     "de": "🎮 Livestreams & Social Media:",

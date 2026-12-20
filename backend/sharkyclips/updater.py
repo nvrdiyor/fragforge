@@ -1,6 +1,6 @@
-"""Check for and install a new SharkyClips version (Settings -> Updates).
+"""Check for and install a new FragForge version (Settings -> Updates).
 
-SharkyClips is installed as a git checkout, so an update is `git pull --ff-only`
+FragForge (like SharkyClips, which it is built on) is installed as a git checkout, so an update is `git pull --ff-only`
 followed by `pip install -r requirements.txt` when the requirements changed.
 The server then restarts itself (see `cli.py serve`, exit code RESTART_CODE).
 
@@ -42,8 +42,10 @@ from .procs import no_window
 
 RESTART_CODE = 75  # `serve` restarts the server when it exits with this code
 REQUIREMENTS = ("backend/requirements.txt", "backend/requirements-nvidia.txt")
-RELEASES_URL = "https://github.com/utkualsir/sharkyclips/releases"
-OFFICIAL_REPO = "github.com/utkualsir/sharkyclips"
+# FragForge updates only from its own repository and branch, never from SharkyClips' (a SharkyClips
+# release must not replace FragForge). Another FragForge fork sets SHARKYCLIPS_UPDATE_REPO / _BRANCH.
+RELEASES_URL = "https://github.com/nvrdiyor/fragforge/releases"
+OFFICIAL_REPO = "github.com/nvrdiyor/fragforge"
 OFFICIAL_BRANCH = "main"
 _VERSION_RE = re.compile(r'__version__\s*=\s*["\']([^"\']+)["\']')
 
@@ -107,7 +109,7 @@ def _signed_ok(version: str, root: Path) -> bool:
 def git(*args: str, timeout: float = 60, root: Path = REPO_ROOT) -> str:
     exe = shutil.which("git")
     if exe is None:
-        raise SharkyClipsError("git isn't installed, so SharkyClips can't update itself.",
+        raise SharkyClipsError("git isn't installed, so FragForge can't update itself.",
                                "Run the installer again, or download the new version from " + RELEASES_URL)
     try:
         res = subprocess.run([exe, *args], cwd=root, capture_output=True, text=True, timeout=timeout,
@@ -256,7 +258,7 @@ def apply(on_stage: Callable[[str], None] | None = None, root: Path = REPO_ROOT,
     """git pull, then reinstall Python packages if the requirements changed."""
     stage = on_stage or (lambda _s: None)
     if official_remote(root):
-        raise SharkyClipsError("This copy of SharkyClips doesn't come from the official GitHub repository, "
+        raise SharkyClipsError("This copy of FragForge doesn't come from the official GitHub repository, "
                                "so it isn't updated automatically.",
                                f"Download the latest version from {RELEASES_URL}.")
     clean_stale_state(root)
@@ -278,7 +280,7 @@ def apply(on_stage: Callable[[str], None] | None = None, root: Path = REPO_ROOT,
         remote = None
     if remote and version_tuple(remote) < version_tuple(before_ver):
         raise SharkyClipsError(f"The version on GitHub ({remote}) is older than this one ({before_ver}).",
-                               "SharkyClips never goes back to an older version. Nothing was changed.")
+                               "FragForge never goes back to an older version. Nothing was changed.")
     target = release_commit(remote, root) if remote else None
     if target is None:
         raise SharkyClipsError("The new version isn't released yet (no release tag on GitHub).",
@@ -289,14 +291,14 @@ def apply(on_stage: Callable[[str], None] | None = None, root: Path = REPO_ROOT,
     try:  # exactly the checked release commit, never "whatever is on the branch now"
         git("merge", "--ff-only", "--quiet", target, root=root, timeout=300)
     except SharkyClipsError as exc:
-        raise SharkyClipsError(exc.message, "Files of SharkyClips were changed on this computer. Undo those "
-                                          "changes (or run `git stash` in the SharkyClips folder) and try again.")
+        raise SharkyClipsError(exc.message, "Files of FragForge were changed on this computer. Undo those "
+                                          "changes (or run `git stash` in the FragForge folder) and try again.")
     after_rev = git("rev-parse", "HEAD", root=root)
     after_ver = disk_version(root)
     if after_ver and version_tuple(after_ver) < version_tuple(before_ver):
         git("reset", "--keep", before_rev, root=root)  # put the newer files back
         raise SharkyClipsError(f"That update would go back to {after_ver}: undone, {before_ver} stays.",
-                               "SharkyClips never goes back to an older version.")
+                               "FragForge never goes back to an older version.")
     deps = False
     if _requirements_hash(root) != before_req:
         stage("update_packages")
@@ -312,7 +314,7 @@ def apply(on_stage: Callable[[str], None] | None = None, root: Path = REPO_ROOT,
         if res.returncode != 0:
             tail = (res.stderr or res.stdout).strip().splitlines()[-1:] or ["unknown error"]
             raise SharkyClipsError(f"Installing the new Python packages failed: {tail[0][:300]}",
-                                   "Run the installer again to repair SharkyClips.")
+                                   "Run the installer again to repair FragForge.")
         deps = True
     new_version = disk_version(root) or __version__
     return {"from": before_rev[:10], "to": after_rev[:10], "changed": before_rev != after_rev,

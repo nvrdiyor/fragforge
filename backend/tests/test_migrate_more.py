@@ -126,9 +126,9 @@ def test_rebrand_macos_renames_the_app(tmp_path, monkeypatch):
     monkeypatch.setattr(migrate.sys, "platform", "darwin")
     monkeypatch.setattr(migrate.Path, "home", classmethod(lambda cls: tmp_path))
     assert migrate.rebrand_macos()
-    new = tmp_path / "Applications" / "SharkyClips.app" / "Contents"
+    new = tmp_path / "Applications" / "FragForge.app" / "Contents"
     assert not (tmp_path / "Applications" / "ClipForge.app").exists()
     info = plistlib.loads((new / "Info.plist").read_bytes())
-    assert info["CFBundleExecutable"] == "SharkyClips" and info["CFBundleIdentifier"].endswith(".sharkyclips")
-    assert "SharkyClips" in (new / "MacOS" / "SharkyClips").read_text(encoding="utf-8")
+    assert info["CFBundleExecutable"] == "FragForge" and info["CFBundleIdentifier"].endswith(".fragforge")
+    assert "FragForge" in (new / "MacOS" / "FragForge").read_text(encoding="utf-8")
     assert migrate.rebrand_macos() == []  # done once

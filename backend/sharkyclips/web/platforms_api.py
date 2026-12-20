@@ -217,7 +217,7 @@ def api_forget(platform: str) -> dict:
 @router.post("/api/platforms/tiktok/connect")
 def api_tiktok_connect(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Connect TikTok on the computer running SharkyClips.")
+        raise SharkyClipsError("Connect TikTok on the computer running FragForge.")
     port = request.url.port or 8000
     return {"url": PF.tiktok_start(str(body.get("client_key") or ""), str(body.get("client_secret") or ""), port),
             "redirect_uri": PF.tiktok_redirect(port)}
@@ -241,10 +241,10 @@ def api_tiktok_callback(code: str = "", state: str = "", error: str = "", error_
     import html
 
     color = "#2e9e6a" if ok else "#c0392b"
-    return HTMLResponse(f"<!doctype html><meta charset='utf-8'><title>SharkyClips</title>"
+    return HTMLResponse(f"<!doctype html><meta charset='utf-8'><title>FragForge</title>"
                         f"<body style='font-family:system-ui;background:#0e1a33;color:#fff;display:grid;place-items:center;height:100vh;margin:0'>"
                         f"<div style='max-width:460px;text-align:center'><h1 style='color:{color}'>{'✓' if ok else '!'}</h1>"
-                        f"<p>{html.escape(msg)}</p><p><a style='color:#d9b56a' href='/#/settings'>SharkyClips</a></p></div>")
+                        f"<p>{html.escape(msg)}</p><p><a style='color:#d9b56a' href='/#/settings'>FragForge</a></p></div>")
 
 
 @router.post("/api/platforms/reels/connect")
@@ -303,5 +303,5 @@ def api_reveal(body: dict, request: Request) -> dict:
     try:
         path.resolve().relative_to(root)
     except ValueError:
-        raise SharkyClipsError("Only files in the SharkyClips downloads folder can be shown.") from None
+        raise SharkyClipsError("Only files in the FragForge downloads folder can be shown.") from None
     return {"opened": E.reveal_file(path)}

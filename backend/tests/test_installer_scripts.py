@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = [ROOT / "install.sh", ROOT / "installer" / "macos" / "uninstall.sh",
-           ROOT / "installer" / "macos" / "SharkyClips.command"]
+           ROOT / "installer" / "macos" / "FragForge.command"]
 # Environment variables that may be unset on a normal Mac.
 OPTIONAL_ENV = ("SHARKYCLIPS_HOME", "HF_HOME", "LANG")
 
@@ -26,14 +26,14 @@ def test_optional_env_vars_have_defaults_under_set_u():
 def test_launcher_matches_the_uninstallers_process_pattern():
     """The uninstaller stops SharkyClips with `pkill -f "$APP_DIR/.venv/bin/python"`, so the
     launcher must start Python by its absolute path."""
-    launcher = (ROOT / "installer" / "macos" / "SharkyClips.command").read_text(encoding="utf-8")
+    launcher = (ROOT / "installer" / "macos" / "FragForge.command").read_text(encoding="utf-8")
     uninstall = (ROOT / "installer" / "macos" / "uninstall.sh").read_text(encoding="utf-8")
     assert 'pkill -f "$APP_DIR/.venv/bin/python"' in uninstall
     assert '"$APP_DIR/.venv/bin/python" "$APP_DIR/backend/cli.py" launch' in launcher
 
 
 def test_launcher_finds_homebrew_tools():
-    launcher = (ROOT / "installer" / "macos" / "SharkyClips.command").read_text(encoding="utf-8")
+    launcher = (ROOT / "installer" / "macos" / "FragForge.command").read_text(encoding="utf-8")
     assert "/opt/homebrew/bin/brew" in launcher and "shellenv" in launcher
 
 

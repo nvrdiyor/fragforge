@@ -375,7 +375,7 @@ def check_client_text(raw: str) -> dict:
                    reason="empty")
     if text.startswith("AIza"):
         raise _err("That's an API key, not an OAuth client.",
-                   "SharkyClips needs the OAuth client file: Google Auth Platform > Clients > your Desktop "
+                   "FragForge needs the OAuth client file: Google Auth Platform > Clients > your Desktop "
                    "app > Download JSON.", reason="api_key")
     if text.endswith(".apps.googleusercontent.com") and not any(c in text for c in " {\n"):
         raise _err("That's only the client ID.",
@@ -396,7 +396,7 @@ def check_client_text(raw: str) -> dict:
     if "web" in data and "installed" not in data:
         raise _err("This is a 'Web application' client.",
                    "Create an OAuth client of type 'Desktop app' instead (it allows the local "
-                   "redirect SharkyClips uses).", reason="web_client")
+                   "redirect FragForge uses).", reason="web_client")
     client = _parse_client(data)
     if client is None:
         raise _err("That file has no Google OAuth client ID.",
@@ -663,7 +663,7 @@ def access_token() -> str:
                 why = "Google ends the sign-in when you remove access in your Google account"
                 if load_client() and client.get("client_id") == load_client().get("client_id"):
                     why += ", and after 7 days if your own Google project is still in 'Testing'"
-                raise _err("YouTube signed SharkyClips out.", f"Click Reconnect: it takes a few seconds. ({why}.)",
+                raise _err("YouTube signed FragForge out.", f"Click Reconnect: it takes a few seconds. ({why}.)",
                            reason="signed_out", status=res.status_code)
             raise _err(f"Could not refresh the YouTube sign-in ({data.get('error') or res.status_code}).",
                        reason="refresh_failed", status=res.status_code)
@@ -722,8 +722,8 @@ def _api_error(res: Any, what: str) -> SharkyClipsError:
         "SERVICE_DISABLED": "Enable the YouTube Data API v3 in your Google Cloud project (Advanced, step 2).",
         "PERMISSION_DENIED": "Is the YouTube Data API v3 enabled in your Google Cloud project (Advanced, step 2)?",
         "invalidPublishAt": "The scheduled time must be in the future.",
-        "insufficientPermissions": "Reconnect YouTube in Settings so SharkyClips may manage your scheduled videos.",
-        "ACCESS_TOKEN_SCOPE_INSUFFICIENT": "Reconnect YouTube in Settings so SharkyClips may manage your scheduled videos.",
+        "insufficientPermissions": "Reconnect YouTube in Settings so FragForge may manage your scheduled videos.",
+        "ACCESS_TOKEN_SCOPE_INSUFFICIENT": "Reconnect YouTube in Settings so FragForge may manage your scheduled videos.",
         "videoNotFound": "The video isn't on YouTube any more.",
     }
     if reason == "quotaExceeded":
@@ -1004,7 +1004,7 @@ def retention(ids: list[str], start_date: str, end_date: str | None = None) -> d
         if res.status_code != 200:
             err = _api_error(res, "analytics request")
             if res.status_code == 403:
-                raise SharkyClipsError(err.message, "Reconnect YouTube in Settings so SharkyClips may read "
+                raise SharkyClipsError(err.message, "Reconnect YouTube in Settings so FragForge may read "
                                                     "your channel's retention (YouTube Analytics).")
             raise err
         data = _json(res)
@@ -1022,7 +1022,7 @@ def retention(ids: list[str], start_date: str, end_date: str | None = None) -> d
 
 def _need_manage() -> None:
     if not can_manage():
-        raise _err("SharkyClips may only upload to this channel so far.",
+        raise _err("FragForge may only upload to this channel so far.",
                    "Reconnect YouTube in Settings once: scheduling, cancelling and playlists need the "
                    "'manage your YouTube videos' permission.", reason="scope")
 

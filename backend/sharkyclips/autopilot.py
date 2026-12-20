@@ -36,18 +36,18 @@ TEXT = {
                 "de": "{ready} Clips fertig, {planned} geplant.", "hu": "{ready} klip kész, {planned} ütemezve.",
                 "ru": "Готово клипов: {ready}, запланировано: {planned}.", "ar": "{ready} مقاطع جاهزة، {planned} مجدولة.",
                 "zh": "{ready} 个片段已就绪，{planned} 个已排期。"},
-    "waiting": {"en": " {n} need you: open SharkyClips.", "tr": " {n} tanesi seni bekliyor: SharkyClips'i aç.",
-                "de": " {n} brauchen dich: öffne SharkyClips.", "hu": " {n} rád vár: nyisd meg a SharkyClipst.",
-                "ru": " {n} ждут тебя: открой SharkyClips.", "ar": " {n} بانتظارك: افتح SharkyClips.",
-                "zh": " {n} 个需要你处理：打开 SharkyClips。"},
+    "waiting": {"en": " {n} need you: open FragForge.", "tr": " {n} tanesi seni bekliyor: FragForge'u aç.",
+                "de": " {n} brauchen dich: öffne FragForge.", "hu": " {n} rád vár: nyisd meg a FragForge-ot.",
+                "ru": " {n} ждут тебя: открой FragForge.", "ar": " {n} بانتظارك: افتح FragForge.",
+                "zh": " {n} 个需要你处理：打开 FragForge。"},
     "blocked": {"en": "YouTube isn't connected: {n} clips are waiting.", "tr": "YouTube bağlı değil: {n} klip bekliyor.",
                 "de": "YouTube ist nicht verbunden: {n} Clips warten.", "hu": "A YouTube nincs csatlakoztatva: {n} klip vár.",
                 "ru": "YouTube не подключён: ждут {n} клипов.", "ar": "YouTube غير متصل: {n} مقاطع بالانتظار.",
                 "zh": "YouTube 未连接：{n} 个片段在等待。"},
-    "disconnected": {"en": "YouTube signed SharkyClips out. Tap to reconnect.", "tr": "YouTube oturumu kapandı. Yeniden bağlanmak için dokun.",
-                     "de": "YouTube hat SharkyClips abgemeldet. Tippe zum Neuverbinden.", "hu": "A YouTube kijelentkeztette a SharkyClipst. Koppints az újracsatlakozáshoz.",
-                     "ru": "YouTube разлогинил SharkyClips. Нажми, чтобы переподключить.", "ar": "سجّل YouTube خروج SharkyClips. اضغط لإعادة الاتصال.",
-                     "zh": "YouTube 已退出 SharkyClips 登录，点按重新连接。"},
+    "disconnected": {"en": "YouTube signed FragForge out. Tap to reconnect.", "tr": "YouTube oturumu kapandı. Yeniden bağlanmak için dokun.",
+                     "de": "YouTube hat FragForge abgemeldet. Tippe zum Neuverbinden.", "hu": "A YouTube kijelentkeztette a FragForge-ot. Koppints az újracsatlakozáshoz.",
+                     "ru": "YouTube разлогинил FragForge. Нажми, чтобы переподключить.", "ar": "سجّل YouTube خروج FragForge. اضغط لإعادة الاتصال.",
+                     "zh": "YouTube 已退出 FragForge 登录，点按重新连接。"},
     "failed": {"en": "Couldn't plan “{title}”: {why}", "tr": "“{title}” planlanamadı: {why}",
                "de": "„{title}“ konnte nicht geplant werden: {why}", "hu": "„{title}” nem ütemezhető: {why}",
                "ru": "Не удалось запланировать «{title}»: {why}", "ar": "تعذّرت جدولة “{title}”: {why}",
@@ -266,7 +266,7 @@ def send_summary(text: str) -> None:
 
         d = phone._load()
         if d.get("chat_id") and config.get("phone_send") is not False:
-            phone.call("sendMessage", chat_id=d["chat_id"], text=f"🦈 {_t('title')}: {text}")
+            phone.call("sendMessage", chat_id=d["chat_id"], text=f"🎯 {_t('title')}: {text}")
     except Exception:  # noqa: BLE001 - the phone is a bonus; the tray notice is already there
         pass
 

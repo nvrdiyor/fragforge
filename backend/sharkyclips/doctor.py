@@ -313,7 +313,7 @@ class Doctor:
                 self.add("Smoke test (GPU)", WARN, reason)
                 config.update(force_cpu=True, force_cpu_reason=reason, gpu_verified=None)
                 self.notes.append(
-                    "The GPU could not run Whisper even after upgrading libraries, so SharkyClips "
+                    "The GPU could not run Whisper even after upgrading libraries, so FragForge "
                     "will use the CPU (slower, but works). Updating your NVIDIA driver usually "
                     "fixes this; run `python cli.py doctor` again afterwards to re-enable the GPU.")
                 plan = hardware.cpu_plan(hw)
@@ -335,7 +335,7 @@ class Doctor:
     # ------------------------------------------------------------------ output
 
     def _print(self, plan: BackendPlan) -> None:
-        table = Table(title="SharkyClips doctor", title_style="bold", show_lines=False)
+        table = Table(title="FragForge doctor", title_style="bold", show_lines=False)
         table.add_column("Check", style="bold")
         table.add_column("Status")
         table.add_column("Details", overflow="fold")

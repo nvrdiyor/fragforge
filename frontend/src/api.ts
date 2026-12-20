@@ -194,6 +194,9 @@ export interface Reason {
   t: number;
   strength: number;
   signal: string;
+  /** FragForge, game events: true = seen on the game screen, false = an uncertain AI guess */
+  confirmed?: boolean;
+  confidence?: number;
 }
 
 export interface Publish {
@@ -806,7 +809,7 @@ export interface ProjectDetail extends Omit<ProjectSummary, "clips"> {
   output_language: string;
 }
 
-export type GameId = "delta_force" | "lol";
+export type GameId = "pubg" | "cs2" | "delta_force" | "lol";
 export type GameChoice = "auto" | GameId | "other";
 
 export interface GameSummary {
@@ -828,6 +831,10 @@ export interface GameEvent {
   end: number;
   source: string;
   champion?: string;
+  /** FragForge: true = the game screen showed it; false = an AI guess (a sound, a possible clutch) */
+  confirmed?: boolean;
+  /** 0..1 */
+  confidence?: number;
 }
 
 export interface GameRegion {
@@ -897,6 +904,8 @@ export interface Settings {
   auto_analyze: boolean;
   fast_analysis: boolean;
   glossary: string[];
+  /** FragForge: the streamer's in-game name per game (kill feed), "" = not set */
+  game_nicknames?: { pubg: string; cs2: string };
   performance_mode: PerfMode;
   perf_idle_minutes: number;
   perf_pause_fullscreen: boolean;
@@ -2187,7 +2196,7 @@ export interface EasyClip {
   vote?: number;
   taste?: number | null;
   /** 1.2.34: why it was picked, in plain words (reason codes, see "reason.*") */
-  chips?: { code: string; value?: string; count?: number }[];
+  chips?: { code: string; value?: string; count?: number; confirmed?: boolean; confidence?: number }[];
 }
 
 export type ShapeWhy =

@@ -296,7 +296,7 @@ def api_watch_put(body: dict, request: Request) -> dict:
     changes: dict = {}
     if "folders" in body:
         if not _app()._is_local(request):
-            raise SharkyClipsError("Folders can only be changed on the computer running SharkyClips.")
+            raise SharkyClipsError("Folders can only be changed on the computer running FragForge.")
         fl = [str(f).strip() for f in body.get("folders") or [] if str(f).strip()]
         for f in fl:
             if not Path(f).expanduser().is_dir():
@@ -322,7 +322,7 @@ def api_watch_put(body: dict, request: Request) -> dict:
 
 def enable_auto(on: bool) -> None:
     if on and not watch.folders():
-        raise SharkyClipsError("SharkyClips doesn't know where your recordings go.",
+        raise SharkyClipsError("FragForge doesn't know where your recordings go.",
                                "Pick the folder OBS records into (Settings > Automation).")
     if on and config.get("auto_clip_enabled"):
         return  # already on: keep the baseline

@@ -13,6 +13,7 @@ import { chooseLanguage, useMeta } from "../meta";
 import { useTheme } from "../theme";
 import { useUiMode } from "../uimode";
 import { TrashCard } from "../components/Trash";
+import { GameNicknames } from "../components/GameNicknames";
 
 /** Easy mode settings: only what a beginner needs. Everything else lives in Pro mode. */
 export default function EasySettings() {
@@ -176,6 +177,8 @@ export default function EasySettings() {
           />
         </div>
       </section>
+
+      <GameNicknames easy />
 
       <TrashCard easy />
 

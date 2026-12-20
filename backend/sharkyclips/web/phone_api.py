@@ -48,20 +48,20 @@ def _ez():
 
 RESULT = {
     "en": {"uploading": "Uploading now", "scheduled": "Planned for {when}", "skipped": "Skipped",
-           "not_connected": "Connect YouTube in SharkyClips first (Settings).", "gone": "This clip is gone."},
+           "not_connected": "Connect YouTube in FragForge first (Settings).", "gone": "This clip is gone."},
     "tr": {"uploading": "Şimdi yükleniyor", "scheduled": "{when} için planlandı", "skipped": "Atlandı",
-           "not_connected": "Önce SharkyClips'te YouTube'u bağla (Ayarlar).", "gone": "Bu klip artık yok."},
+           "not_connected": "Önce FragForge'da YouTube'u bağla (Ayarlar).", "gone": "Bu klip artık yok."},
     "de": {"uploading": "Wird jetzt hochgeladen", "scheduled": "Geplant für {when}", "skipped": "Übersprungen",
-           "not_connected": "Verbinde zuerst YouTube in SharkyClips (Einstellungen).", "gone": "Dieser Clip ist weg."},
+           "not_connected": "Verbinde zuerst YouTube in FragForge (Einstellungen).", "gone": "Dieser Clip ist weg."},
     "hu": {"uploading": "Feltöltés most", "scheduled": "Ütemezve: {when}", "skipped": "Kihagyva",
-           "not_connected": "Előbb csatlakoztasd a YouTube-ot a SharkyClipsben (Beállítások).",
+           "not_connected": "Előbb csatlakoztasd a YouTube-ot a FragForge-ban (Beállítások).",
            "gone": "Ez a klip már nincs meg."},
     "ru": {"uploading": "Загружается", "scheduled": "Запланировано на {when}", "skipped": "Пропущено",
-           "not_connected": "Сначала подключите YouTube в SharkyClips (Настройки).", "gone": "Этого клипа больше нет."},
+           "not_connected": "Сначала подключите YouTube в FragForge (Настройки).", "gone": "Этого клипа больше нет."},
     "ar": {"uploading": "يتم الرفع الآن", "scheduled": "مجدول في {when}", "skipped": "تم التخطي",
-           "not_connected": "اربط YouTube في SharkyClips أولًا (الإعدادات).", "gone": "هذا المقطع لم يعد موجودًا."},
+           "not_connected": "اربط YouTube في FragForge أولًا (الإعدادات).", "gone": "هذا المقطع لم يعد موجودًا."},
     "zh": {"uploading": "正在上传", "scheduled": "已排期：{when}", "skipped": "已跳过",
-           "not_connected": "请先在 SharkyClips 中连接 YouTube（设置）。", "gone": "这个剪辑已经不在了。"},
+           "not_connected": "请先在 FragForge 中连接 YouTube（设置）。", "gone": "这个剪辑已经不在了。"},
 }
 
 
@@ -257,7 +257,7 @@ def api_phone(request: Request) -> dict:
 @router.post("/api/phone/telegram")
 def api_tg_set(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Set up the bot on the computer running SharkyClips.")
+        raise SharkyClipsError("Set up the bot on the computer running FragForge.")
     return phone.set_token(str(body.get("token") or ""))
 
 
@@ -269,7 +269,7 @@ def api_tg_pair() -> dict:
 @router.delete("/api/phone/telegram")
 def api_tg_delete(request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can do this.")
+        raise SharkyClipsError("Only the computer running FragForge can do this.")
     phone.disconnect()
     return phone.status()
 
@@ -291,7 +291,7 @@ def api_phone_put(body: dict, request: Request) -> dict:
         from .. import lanauth
 
         if not _app()._is_local(request):
-            raise SharkyClipsError("Only the computer running SharkyClips can do this.")
+            raise SharkyClipsError("Only the computer running FragForge can do this.")
         if body["lan"] and not lanauth.enabled():
             e = SharkyClipsError("Set an access PIN first.", "Without a PIN anyone on your Wi-Fi could use it.")
             e.code = "needs_pin"  # type: ignore[attr-defined]

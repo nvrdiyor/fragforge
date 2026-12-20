@@ -297,12 +297,15 @@ export function Footer({ onWhatsNew }: { onWhatsNew: () => void }) {
   return (
     <footer className="app-footer">
       <span>
-        SharkyClips <span className="mono">{state.version}</span>
+        FragForge <span className="mono">{state.version}</span>
       </span>
       <span aria-hidden="true">·</span>
       <button className="link-btn" onClick={onWhatsNew}>
         {t("whatsnew.link")}
       </button>
+      <span aria-hidden="true">·</span>
+      {/* FragForge is built on the open-source SharkyClips (MIT): say so, don't claim it. */}
+      <span className="muted">{t("brand.based_on")}</span>
     </footer>
   );
 }

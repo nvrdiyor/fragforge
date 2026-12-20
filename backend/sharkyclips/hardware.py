@@ -345,8 +345,20 @@ def cpu_plan(hw: HardwareInfo, requested_model: str = "auto", warning: str | Non
     )
 
 
-def cuda_compute_for(vram_gb: float) -> str:
+def cuda_compute_for(vram_gb: float, gpu: GPUInfo | None = None) -> str:
+    if gpu is not None and not fast_fp16(gpu):
+        return "int8_float32"
     return "float16" if vram_gb >= 6 else "int8_float16"
+
+
+def fast_fp16(gpu: GPUInfo) -> bool:
+    """False for Pascal and older (GTX 10xx: compute capability 6.x): no fast FP16, so
+    CTranslate2 runs Whisper there in int8 with float32 math. Unknown = assume yes (the
+    engine still checks what the card supports when it loads)."""
+    try:
+        return float(gpu.compute_cap or "7.0") >= 7.0
+    except ValueError:
+        return True
 
 
 def cuda_batch_for(vram_gb: float) -> int:
@@ -399,8 +411,21 @@ def choose_plan(hw: HardwareInfo, requested_model: str = "auto", *, cuda_ok: boo
     if gpu:
         v = gpu.vram_gb
         if requested_model != "auto":
-            model, compute = requested_model, cuda_compute_for(v)
+            model, compute = requested_model, cuda_compute_for(v, gpu)
             reason = f"{gpu.name} ({v:.1f} GB VRAM), model chosen by user"
+        elif not fast_fp16(gpu):  # FragForge: GTX 10xx (Pascal) - int8 weights, float32 math
+            if v >= 3.5:
+                model = "large-v3-turbo"
+            elif v >= 2.5:
+                model = "medium"
+            elif v >= 1.5:
+                model = "small"
+            else:
+                return cpu_plan(hw, requested_model, warning=(
+                    f"{gpu.name} has too little VRAM ({v:.1f} GB) for Whisper. {slow}"))
+            compute = "int8_float32"
+            reason = (f"{gpu.name} ({v:.1f} GB VRAM, compute {gpu.compute_cap}: no fast FP16) "
+                      f"-> {model} int8")
         elif v >= 6:
             model, compute = "large-v3-turbo", "float16"
             reason = f"{gpu.name} ({v:.1f} GB VRAM >= 6 GB) -> large-v3-turbo float16"
@@ -424,7 +449,7 @@ def choose_plan(hw: HardwareInfo, requested_model: str = "auto", *, cuda_ok: boo
     # AMD / Intel / no GPU
     return cpu_plan(hw, requested_model, warning=(
         f"No NVIDIA GPU detected ({other}). AMD/Intel GPUs aren't supported by the "
-        f"transcriber yet, so SharkyClips runs on the CPU (int8). {slow}"))
+        f"transcriber yet, so FragForge runs on the CPU (int8). {slow}"))
 
 
 def gpu_fingerprint(hw: HardwareInfo, ct2_version: str | None) -> str | None:

@@ -1,5 +1,5 @@
 ﻿<#
-Remove SharkyClips from this computer.
+Remove FragForge from this computer (FragForge is built on SharkyClips, MIT).
 
 Removes the app folder, its Python packages (.venv), the shortcuts and the "Apps & features"
 entry. Asks separately before deleting your projects (workspace), your settings and the
@@ -9,15 +9,15 @@ Python, FFmpeg, Git, Deno and Ollama are left installed (other programs may use 
 Options:
   -Yes             don't ask; remove the app but keep projects, settings and AI models
   -DeleteProjects  with -Yes: also delete the projects
-  -Lang tr|en
-  -AppDir D        the SharkyClips folder (default: the folder this script is in)
+  -Lang uz|tr|en
+  -AppDir D        the FragForge folder (default: the folder this script is in)
   -ShortcutDir D   shortcuts were created there (installer -ShortcutDir; for testing)
 #>
 [CmdletBinding()]
 param(
     [switch]$Yes,
     [switch]$DeleteProjects,
-    [ValidateSet('auto', 'tr', 'en')][string]$Lang = 'auto',
+    [ValidateSet('auto', 'uz', 'tr', 'en')][string]$Lang = 'auto',
     [string]$AppDir,
     [string]$ShortcutDir
 )
@@ -26,16 +26,25 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 if ($Lang -eq 'auto') {
-    $Lang = 'en'
+    $Lang = 'uz'
     try { if ((Get-UICulture).TwoLetterISOLanguageName -eq 'tr') { $Lang = 'tr' } } catch { }
 }
-function T([string]$tr, [string]$en) { if ($Lang -eq 'tr') { return $tr } return $en }
+$UZ = @{}
+try { . (Join-Path $PSScriptRoot 'messages-uz.ps1') } catch { }  # missing / broken: English
+# T 'Turkish' 'English': Uzbek comes from messages-uz.ps1 (keyed by the English text), else English.
+function T([string]$tr, [string]$en) {
+    if ($Lang -eq 'tr') { return $tr }
+    if ($Lang -eq 'uz' -and $UZ.ContainsKey($en)) { return $UZ[$en] }
+    return $en
+}
 function Ok([string]$text) { Write-Host "  OK  $text" -ForegroundColor Green }
 function Ask([string]$question, [bool]$default) {
     if ($Yes) { return $default }
     $hint = if ($default) { (T '[E/h]' '[Y/n]') } else { (T '[e/H]' '[y/N]') }
     $answer = Read-Host "$question $hint"
     if ([string]::IsNullOrWhiteSpace($answer)) { return $default }
+    # Uzbek: H = ha (yes), Y = yo'q (no)
+    if ($Lang -eq 'uz') { return $answer.Trim().ToLower() -match '^(h|ha|yes)$' }
     return $answer.Trim().ToLower() -match '^(e|evet|y|yes)$'
 }
 function Size-Gb([string]$path) {
@@ -48,13 +57,13 @@ function Size-Gb([string]$path) {
 if (-not $AppDir) { $AppDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')) }
 $AppDir = $AppDir.TrimEnd('\')
 if (-not (Test-Path -LiteralPath (Join-Path $AppDir 'backend\cli.py'))) {
-    Write-Host ((T '{0} bir SharkyClips klasörü değil.' '{0} is not a SharkyClips folder.') -f $AppDir) -ForegroundColor Red
+    Write-Host ((T '{0} bir FragForge klasörü değil.' '{0} is not a FragForge folder.') -f $AppDir) -ForegroundColor Red
     exit 1
 }
 Set-Location -LiteralPath $env:TEMP  # we can't delete the folder we are standing in
 
 Write-Host ''
-Write-Host (T 'SharkyClips kaldırılacak:' 'This removes SharkyClips:') -ForegroundColor White
+Write-Host (T 'FragForge kaldırılacak:' 'This removes FragForge:') -ForegroundColor White
 Write-Host "  $AppDir" -ForegroundColor DarkGray
 Write-Host (T '  uygulama, Python paketleri (.venv), kısayollar' '  the app, its Python packages (.venv), the shortcuts') -ForegroundColor DarkGray
 Write-Host ''
@@ -115,7 +124,7 @@ if (($whisper.Count + $llmModels.Count) -gt 0 -and -not $Yes) {
 
 # --- remove --------------------------------------------------------------------------
 Write-Host ''
-# Stop a running SharkyClips (its Python runs from this folder's .venv).
+# Stop a running FragForge (its Python runs from this folder's .venv).
 $venvPy = Join-Path $AppDir '.venv\Scripts\python.exe'
 try {
     Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" | Where-Object { $_.ExecutablePath -eq $venvPy -or $_.CommandLine -like "*$AppDir*cli.py*" } |
@@ -131,9 +140,9 @@ try {
 
 $shortcutDirs = if ($ShortcutDir) { @($ShortcutDir) } else { @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) }
 $shell = New-Object -ComObject WScript.Shell
-# 'ClipForge' = the name before 1.2.1 (shortcuts the app hasn't renamed yet)
+# 'ClipForge' / 'FragForge' = older names (shortcuts the app hasn't renamed yet)
 foreach ($dir in $shortcutDirs) {
-    foreach ($name in @('SharkyClips.lnk', 'ClipForge.lnk')) {
+    foreach ($name in @('FragForge.lnk', 'SharkyClips.lnk', 'ClipForge.lnk')) {
         $lnk = Join-Path $dir $name
         if (Test-Path -LiteralPath $lnk) {
             $target = $shell.CreateShortcut($lnk).TargetPath
@@ -141,7 +150,7 @@ foreach ($dir in $shortcutDirs) {
         }
     }
 }
-foreach ($name in @('SharkyClips', 'ClipForge')) {
+foreach ($name in @('FragForge', 'SharkyClips', 'ClipForge')) {
     $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$name"
     if (-not $ShortcutDir -and (Test-Path $key)) {
         $loc = (Get-ItemProperty -Path $key -ErrorAction SilentlyContinue).InstallLocation
@@ -179,7 +188,7 @@ if (Test-Path -LiteralPath $AppDir) { $left = @(Get-ChildItem -LiteralPath $AppD
 if ($left.Count -gt 0) {
     Write-Host ((T '  !   Bazı dosyalar silinemedi (kullanımda olabilir): {0}' '  !   Some files could not be removed (maybe in use): {0}') -f $AppDir) -ForegroundColor Yellow
 } else {
-    Ok ((T 'SharkyClips kaldırıldı: {0}' 'SharkyClips removed: {0}') -f $AppDir)
+    Ok ((T 'FragForge kaldırıldı: {0}' 'FragForge removed: {0}') -f $AppDir)
 }
 if ($keepInside) { Write-Host ((T 'Projeleriniz duruyor: {0}' 'Your projects are still here: {0}') -f $workspace) -ForegroundColor Cyan }
 

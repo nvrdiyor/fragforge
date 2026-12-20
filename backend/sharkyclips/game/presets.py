@@ -21,10 +21,12 @@ from pathlib import Path
 
 from .. import config
 
-PRESETS_VERSION = 1
+PRESETS_VERSION = 2  # 2: FragForge adds PUBG: Battlegrounds and Counter-Strike 2
 BASE_W, BASE_H = 1920, 1080
 
 GAMES = {
+    "pubg": "PUBG: Battlegrounds",
+    "cs2": "Counter-Strike 2",
     "delta_force": "Delta Force",
     "lol": "League of Legends",
 }
@@ -32,6 +34,25 @@ GAMES = {
 # ------------------------------------------------------------------ regions
 
 REGIONS: dict[str, dict[str, dict]] = {
+    # FragForge (PUBG + CS2): boxes for the default 16:9 HUD at 1920x1080 (HUD scale 100 %).
+    # They are NOT tuned on real gameplay footage yet: check them with Game detection > Probe on
+    # a frame of your own video and move a box there if your HUD differs.
+    "pubg": {
+        # The kill / knock message under the crosshair ("YOU KILLED <name> WITH <gun>", the kill count).
+        "kill_msg": {"box": [500, 605, 920, 280], "label": "Kill message"},
+        # Kill feed at the top right (used with your in-game name, Settings > Game nicknames).
+        "killfeed": {"box": [1325, 65, 575, 280], "label": "Kill feed"},
+        # End screens ("WINNER WINNER CHICKEN DINNER!", "BETTER LUCK NEXT TIME").
+        "center": {"box": [360, 140, 1200, 420], "label": "Result screen"},
+    },
+    "cs2": {
+        # Kill feed at the top right: rows that involve you have a red frame.
+        "killfeed": {"box": [1345, 75, 565, 325], "label": "Kill feed"},
+        # Round timer at the top centre (splits kills into rounds: 2K-4K, ace).
+        "timer": {"box": [875, 0, 170, 70], "label": "Round timer"},
+        # Big centre texts (round / match results).
+        "center": {"box": [460, 240, 1000, 360], "label": "Result screen"},
+    },
     "lol": {
         # Scoreboard at the top right: team kills ("5 vs 6") and own K/D/A ("3/0/0").
         "team": {"box": [1545, 1, 72, 28], "label": "Team score"},
@@ -58,19 +79,27 @@ REGIONS: dict[str, dict[str, dict]] = {
 }
 
 # Icon templates (grayscale PNGs in ./templates, cut from 1080p frames) per game.
+# FragForge: CS2's headshot icon is not shipped (no game art in the app): cut it from a 1080p
+# frame of your own video and save it as <settings>/game_templates/cs2_headshot.png.
 TEMPLATES: dict[str, dict[str, str]] = {
     "delta_force": {"skull": "df_skull.png", "revive": "df_revive.png", "assist": "df_assist.png"},
+    "cs2": {"headshot": "cs2_headshot.png"},
 }
 
 
+def user_templates_dir() -> Path:
+    return config.config_dir() / "game_templates"
+
+
 def load_templates(game: str, height: int) -> dict:
-    """Icon templates scaled to the video height."""
+    """Icon templates scaled to the video height (this computer's own templates first)."""
     import cv2
 
     out = {}
     folder = Path(__file__).resolve().parent / "templates"
     for name, file in TEMPLATES.get(game, {}).items():
-        img = cv2.imread(str(folder / file), cv2.IMREAD_GRAYSCALE)
+        own = user_templates_dir() / file
+        img = cv2.imread(str(own if own.is_file() else folder / file), cv2.IMREAD_GRAYSCALE)
         if img is None:
             continue
         s = height / BASE_H
@@ -87,6 +116,28 @@ def load_templates(game: str, height: int) -> dict:
 # ("oldarme", "1pldurme" still match "oldurme"). Order matters for Delta Force score lines: the
 # first matching code wins (events.DF_LINE_PRIORITY).
 TEXT_RULES: dict[str, dict[str, dict[str, list[str]]]] = {
+    # FragForge: PUBG / CS2 client texts in English (the default client language). They are
+    # written from the games' known HUD texts and were NOT checked against real gameplay video
+    # yet; the Game detection page shows the raw OCR text so they can be corrected.
+    "pubg": {
+        "kill_msg": {
+            # "YOU KILLED Name WITH M416" / "YOU KNOCKED OUT Name WITH ... BY HEADSHOT"
+            # One line at a time (the scanner keeps the lines of a stacked message apart).
+            "pubg_knock": ["knocked out", "knocked", "you knocked", "-were", "-killed", "-knocked you"],
+            "pubg_kill": ["you killed", "killed", "kills", "-were", "-killed by", "-knocked", "-killed you"],
+        },
+        "center": {
+            "pubg_chicken_dinner": ["winner winner", "chicken dinner", "winner winner chicken dinner"],
+            "pubg_death": ["better luck next time", "better luck", "luck next time"],
+        },
+    },
+    "cs2": {
+        "center": {
+            # Only the end of the match counts (round results are shown for both teams).
+            "cs2_match_win": ["victory", "match won", "you won"],
+            "cs2_match_loss": ["defeat", "match lost", "you lost"],
+        },
+    },
     "lol": {
         "announce": {
             "lol_pentakill": ["pentakill", "penta kill", "besli les", "besli oldurme"],
@@ -128,6 +179,7 @@ TEXT_RULES: dict[str, dict[str, dict[str, list[str]]]] = {
         },
     },
 }
+HEADSHOT_WORDS = ["headshot", "head shot", "by headshot"]
 MULTI_WORDS = {"cifte": 2, "double": 2, "uclu": 3, "triple": 3, "dortlu": 4, "quadra": 4, "besli": 5, "penta": 5}
 
 # Words that mark an objective as the enemy's (not stolen/secured by us).
@@ -265,6 +317,32 @@ def scaled_boxes(game: str, width: int, height: int) -> dict[str, Box]:
 def digest(game: str) -> str:
     import hashlib
 
+    own = {f: (user_templates_dir() / f).stat().st_size for f in TEMPLATES.get(game, {}).values()
+           if (user_templates_dir() / f).is_file()}
     payload = json.dumps({"v": PRESETS_VERSION, "r": regions(game), "t": TEXT_RULES.get(game),
-                          "i": TEMPLATES.get(game)}, sort_keys=True)
+                          "i": TEMPLATES.get(game), "own": own, "n": nickname(game)}, sort_keys=True)
     return hashlib.sha1(payload.encode()).hexdigest()[:12]
+
+
+# ------------------------------------------------------------------ FragForge: own in-game name
+
+
+def nickname(game: str) -> str:
+    """The streamer's in-game name for this game (Settings > Game nicknames; optional).
+
+    With it the kill feed tells "you killed X" from "X killed you" for sure; without it CS2
+    learns the name from the red-framed rows (they all involve you) and PUBG uses only the
+    message under the crosshair."""
+    names = config.get("game_nicknames") or {}
+    return str(names.get(game) or "").strip() if isinstance(names, dict) else ""
+
+
+def has_headshot(text: str) -> bool:
+    words = normalize(text).split()
+    return any(_phrase_in(normalize(p), words, fuzzy=True) for p in HEADSHOT_WORDS)
+
+
+def kill_count(text: str) -> int | None:
+    """The kill counter in PUBG's kill message ("3 KILLS", "1 KILL")."""
+    m = re.search(r"(\d{1,2})\s*kills?\b", normalize(text))
+    return int(m.group(1)) if m else None

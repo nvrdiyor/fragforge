@@ -214,7 +214,7 @@ def set_mode(name: str, value: str) -> dict:
     if name == "reels" and value == "api" and not META_AUTOMATION:
         raise SharkyClipsError("Automatic Instagram posting is switched off.",
                                "Meta restricted the account for automation: Instagram stays in Manual mode "
-                               "(SharkyClips reminds you, you post from the Instagram app).")
+                               "(FragForge reminds you, you post from the Instagram app).")
     if value == "api" and not connected(name):
         raise SharkyClipsError("Connect the account first.", "Follow the guided setup, or keep the semi-automatic mode.")
     modes = dict(config.get("platform_modes") or {})
@@ -744,10 +744,10 @@ def _ig_json(r, what: str) -> dict:
                 10: "Your Meta app lacks the instagram_business_content_publish permission.",
                 200: "Your Meta app lacks the instagram_business_content_publish permission.",
                 9007: "Instagram is still processing the video: try again in a minute.",
-                4: "Instagram's hourly limit is reached: SharkyClips tries again by itself.",
-                17: "Instagram's hourly limit is reached: SharkyClips tries again by itself.",
-                32: "Instagram's hourly limit is reached: SharkyClips tries again by itself.",
-                613: "Instagram's hourly limit is reached: SharkyClips tries again by itself.",
+                4: "Instagram's hourly limit is reached: FragForge tries again by itself.",
+                17: "Instagram's hourly limit is reached: FragForge tries again by itself.",
+                32: "Instagram's hourly limit is reached: FragForge tries again by itself.",
+                613: "Instagram's hourly limit is reached: FragForge tries again by itself.",
                 }.get(code)
         if code == 9 and sub == 2207042:
             hint = "Instagram allows a limited number of API posts per 24 hours: it goes out when there's room again."
@@ -760,7 +760,7 @@ def _ig_json(r, what: str) -> dict:
 def meta_guard() -> None:
     """Refuses every call to Meta while META_AUTOMATION is off (1.2.50)."""
     if not META_AUTOMATION:
-        raise PlatformError("Instagram automation is off: SharkyClips no longer talks to Meta by itself.",
+        raise PlatformError("Instagram automation is off: FragForge no longer talks to Meta by itself.",
                             "Post it yourself from the Instagram app (Manual mode).", "reels", "meta_off", "fatal")
 
 
@@ -1076,7 +1076,7 @@ def tiktok_init(file: Path, post_info: dict) -> dict:
         "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk, "total_chunk_count": count}})
     data = init.get("data") or {}
     if not data.get("upload_url") or not data.get("publish_id"):
-        raise api_error("tiktok", "TikTok didn't give an upload address.", "SharkyClips tries again.", "no_url", 500)
+        raise api_error("tiktok", "TikTok didn't give an upload address.", "FragForge tries again.", "no_url", 500)
     return {"publish_id": data["publish_id"], "upload_url": data["upload_url"], "chunk": chunk, "count": count,
             "size": size}
 
@@ -1096,7 +1096,7 @@ def tiktok_send(file: Path, up: dict, on_progress: ProgressFn | None = None,
                 "Content-Type": "video/mp4", "Content-Length": str(len(part)),
                 "Content-Range": f"bytes {a}-{b}/{size}"})
             if r.status_code not in (200, 201, 206):
-                raise api_error("tiktok", f"TikTok stopped the upload ({r.status_code}).", "SharkyClips tries again.",
+                raise api_error("tiktok", f"TikTok stopped the upload ({r.status_code}).", "FragForge tries again.",
                                 str(r.status_code), 429 if r.status_code == 429 else max(500, r.status_code))
             if on_progress:
                 on_progress((b + 1) / size)
@@ -1226,7 +1226,7 @@ def ig_container(text: str, ai_label: bool = False, thumb_ms: int | None = None)
     r = _http().post(f"{_ig_graph(tok)}/{tok['user_id']}/media", timeout=60, data=data)
     cid = _ig_json(r, "upload").get("id")
     if not cid:
-        raise api_error("reels", "Instagram didn't create the upload.", "SharkyClips tries again.", "no_id", 500)
+        raise api_error("reels", "Instagram didn't create the upload.", "FragForge tries again.", "no_id", 500)
     return str(cid)
 
 
@@ -1259,7 +1259,7 @@ def ig_send(file: Path, container: str, chunk: int | None = None) -> None:
                 off += len(part)
                 if off >= size:  # rupload still wants bytes we don't have: say what it said
                     raise api_error("reels", "Instagram refused the upload: it didn't take the whole file.",
-                                    "SharkyClips tries again with a fresh upload.", "partial", 500)
+                                    "FragForge tries again with a fresh upload.", "partial", 500)
                 continue
             if r.status_code >= 400:
                 info = _ig_debug(r)
@@ -1267,7 +1267,7 @@ def ig_send(file: Path, container: str, chunk: int | None = None) -> None:
                     # 1.2.45: rupload fails the SAME file now and then (seen 2026-11-15: one try 400,
                     # the next FINISHED): a transient error -> a fresh container, tried again
                     raise PlatformError(f"Instagram refused the upload: {info}.",
-                                        "SharkyClips tries again with a fresh upload.", "reels",
+                                        "FragForge tries again with a fresh upload.", "reels",
                                         IG_PROCESSING_FAILED, "transient", 60.0)
                 raise api_error("reels", f"Instagram refused the upload: {info or r.status_code}.", None,
                                 str(r.status_code), r.status_code)
@@ -1311,7 +1311,7 @@ def ig_publish(container: str) -> str:
                      data={"creation_id": container, "access_token": tok["access_token"]})
     mid = _ig_json(r, "publish").get("id")
     if not mid:
-        raise api_error("reels", "Instagram didn't confirm the post.", "SharkyClips checks again.", "no_id", 500)
+        raise api_error("reels", "Instagram didn't confirm the post.", "FragForge checks again.", "no_id", 500)
     return str(mid)
 
 

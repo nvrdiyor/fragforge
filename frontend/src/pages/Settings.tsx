@@ -19,6 +19,7 @@ import { CoverAiCard, MyVoiceCard } from "../components/ExtrasSettings";
 import { AccountsSection } from "../components/Accounts";
 import { AboutCard } from "../components/Licenses";
 import { TrashCard } from "../components/Trash";
+import { GameNicknames } from "../components/GameNicknames";
 
 function SpeedCompare({ info, fast }: { info: LlmInfo; fast: boolean }) {
   const { t, num } = useI18n();
@@ -601,6 +602,7 @@ export default function Settings() {
                   </button>
                 </div>
               </div>
+              <GameNicknames />
             </div>
           </section>
 

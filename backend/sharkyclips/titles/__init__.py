@@ -41,6 +41,9 @@ NO_CAPS_LANGS = ("ar", "zh", "ja")
 TITLE_MIN, TITLE_MAX, KEY_WITHIN = 40, 60, 40
 
 GRAMMAR_HINTS = {
+    "uz": "Uzbek (Latin script): write oʻ and gʻ with the turned comma ʻ (U+02BB) and the tutuq "
+          "belgisi as ʼ (U+02BC), never Cyrillic; game words players use stay as they are (kill, headshot, "
+          "clutch, ace); normal sentence case, not Title Case.",
     "tr": "Turkish: use ç ğ ı İ ö ş ü correctly; the question particle mı/mi/mu/mü is a separate word "
           "and follows vowel harmony (\"geldi mi\", \"pompalı mı\"); suffixes on names take an "
           "apostrophe (\"Darius'a\"); normal sentence case, not Title Case.",

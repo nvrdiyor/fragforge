@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "./api";
 import { GovernorWidget } from "./components/Governor";
 import { useAppState } from "./appstate";
-import { BrandMark } from "./components/Brand";
+import { BrandMark, BrandWord } from "./components/Brand";
 import { Icon } from "./components/Icons";
 import { DevBanner, Footer, StaleServerBar, WhatsNew } from "./components/Shell";
 import { IgManualBar } from "./components/IgManual";
@@ -45,11 +45,11 @@ function EasyTopBar() {
   const { connected } = useJobs();
   return (
     <header className="topbar ez-topbar">
-      <a className="brand" href={href.library} aria-label="SharkyClips">
+      <a className="brand" href={href.library} aria-label="FragForge">
         <span className="brand-mark">
           <BrandMark />
         </span>
-        <span className="brand-name">SharkyClips</span>
+        <BrandWord className="brand-name" />
       </a>
       <nav className="nav">
         <a href={href.library} aria-current={route.name === "library" || route.name === "project" ? "page" : undefined}>
@@ -110,11 +110,11 @@ function TopBar() {
 
   return (
     <header className="topbar">
-      <a className="brand" href={href.library} aria-label="SharkyClips">
+      <a className="brand" href={href.library} aria-label="FragForge">
         <span className="brand-mark">
           <BrandMark />
         </span>
-        <span className="brand-name">SharkyClips</span>
+        <BrandWord className="brand-name" />
       </a>
       <nav className="nav">
         <a

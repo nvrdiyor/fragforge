@@ -1,4 +1,10 @@
-# SharkyClips - notes for Claude Code
+# FragForge (built on SharkyClips) - notes for Claude Code
+
+FragForge (github.com/nvrdiyor/fragforge, branch `main`; started as branch `fragforge` of
+github.com/SeasonedGamer101/sharkyclipsENG) is SharkyClips 1.2.52
+rebranded and adapted for PUBG / CS2 creators, Uzbek UI by default. Internal names stay
+`sharkyclips` (package, `~/.sharkyclips`, `SHARKYCLIPS_*` env vars). Keep the MIT notice (LICENSE,
+NOTICE.md). Locales: 8 (uz first). The notes below are SharkyClips'.
 
 SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight clipper: Python backend
 (`backend/`, package `sharkyclips`, CLI `backend/cli.py`), React/Vite UI (`frontend/`, the built

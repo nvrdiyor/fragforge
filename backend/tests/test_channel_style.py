@@ -147,7 +147,8 @@ def test_channel_is_read_only_and_profiled(yt):
     perf = p["performance"]["short"]
     assert perf["k"] >= 1 and perf["top"][0]["views"] >= perf["bottom"][0]["views"]
     md = cs._path("style_profile.md").read_text(encoding="utf-8")
-    assert "Kanal Stil Profili" in md and "Shorts" in md and "#democreator" in md
+    # FragForge: the default UI language is Uzbek, which this file falls back to English for
+    assert ("Kanal Stil Profili" in md or "Channel style profile" in md) and "Shorts" in md and "#democreator" in md
     # the best real titles became My style examples (few-shot, never copied)
     ex = [e for e in style.load()["examples"] if e["source"] == "channel"]
     assert ex and all("#" not in e["title"] for e in ex)

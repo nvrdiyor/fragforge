@@ -164,7 +164,7 @@ function GovernorPanel({ g, history, onResume }: { g: GovernorView; history: Res
       <div className="gov-legend" aria-hidden>
         <span>
           <i className="sw sw-ours" />
-          SharkyClips
+          FragForge
         </span>
         <span>
           <i className="sw sw-other" />
@@ -226,7 +226,7 @@ function GovernorPanel({ g, history, onResume }: { g: GovernorView; history: Res
           <span>{t("gov.ram")}</span>
           <span className="mono">
             {gb(s.ram_used_mb)} / {gb(s.ram_total_mb, 0)} GB
-            <span className="muted"> · SharkyClips {gb(s.ram_ours_mb)} GB</span>
+            <span className="muted"> · FragForge {gb(s.ram_ours_mb)} GB</span>
           </span>
         </div>
       )}
@@ -333,7 +333,7 @@ function MiniChart(props: {
               <>
                 <div>
                   <i className="sw sw-ours" />
-                  SharkyClips <b className="mono">{fmt(our(h))}</b>
+                  FragForge <b className="mono">{fmt(our(h))}</b>
                 </div>
                 <div>
                   <i className="sw sw-other" />

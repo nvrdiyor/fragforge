@@ -337,7 +337,7 @@ def fetch(on_progress=None, limit: int = 2000) -> dict:
 
     if not youtube.connected():
         raise SharkyClipsError("Connect YouTube first (Settings > YouTube).",
-                               "SharkyClips only reads your channel's titles, descriptions, tags and numbers.")
+                               "FragForge only reads your channel's titles, descriptions, tags and numbers.")
     ch = youtube._get("channels", {"part": "snippet,contentDetails,statistics", "mine": "true"}).get("items") or []
     tok = (youtube._token() or {}).get("channel") or {}
     it = next((c for c in ch if c.get("id") == tok.get("id")), ch[0] if ch else None)

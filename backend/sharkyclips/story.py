@@ -42,10 +42,12 @@ MAX_STORIES = 3
 STORY_VERSION = 1
 MAX_GAIN_DB = 15.0  # per-segment loudness correction (quieter / louder moments meet in the middle)
 
-FAIL_CODES = ("df_death", "df_extract_failed", "lol_death", "lol_defeat")
+FAIL_CODES = ("df_death", "df_extract_failed", "lol_death", "lol_defeat", "pubg_death", "cs2_death", "cs2_match_loss")
 WIN_CODES = ("df_multikill", "df_kill", "df_revenge", "df_extracted", "lol_pentakill", "lol_quadrakill",
              "lol_triplekill", "lol_doublekill", "lol_kill", "lol_shutdown", "lol_ace", "lol_victory",
-             "lol_baron_steal", "lol_dragon_steal")
+             "lol_baron_steal", "lol_dragon_steal",
+             "pubg_multikill", "pubg_kill", "pubg_headshot", "pubg_chicken_dinner", "cs2_ace", "cs2_clutch",
+             "cs2_multikill", "cs2_kill", "cs2_headshot", "cs2_match_win")
 
 
 def _now() -> str:

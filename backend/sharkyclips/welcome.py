@@ -237,7 +237,8 @@ def write_splash(url: str, lang: str | None = None) -> Path | None:
         return None
     cfg = config.load()
     lang = lang or str(cfg.get("ui_language") or languages.DEFAULT_UI_LANGUAGE)
-    theme = cfg.get("ui_theme") if cfg.get("ui_theme") in ("dark", "light") else "auto"
+    # FragForge: dark (#10131D) until the user picks light once
+    theme = cfg.get("ui_theme") if cfg.get("ui_theme") in ("dark", "light") else "dark"
     motion = cfg.get("ui_motion") if cfg.get("ui_motion") in ("full", "reduced", "off") else "full"
     html = (html.replace("__APP_URL__", json.dumps(url)).replace("__LANG__", json.dumps(lang))
             .replace("__DIR__", "rtl" if languages.is_rtl(lang) else "ltr")

@@ -3,40 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SharkyClips</title>
-  <meta name="description" content="SharkyClips is a free, open-source app that finds the best moments in your stream recordings and turns them into vertical Shorts, entirely on your own computer.">
+  <title>FragForge</title>
+  <meta name="description" content="FragForge is a free, open-source app that finds the best moments in your stream recordings and turns them into vertical Shorts, entirely on your own computer.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="SharkyClips home">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0E1A33"/><path fill-rule="evenodd" d="M13 44C17.5 33 28 18 48.5 11.5C42 20 39.5 32 46.5 44ZM25.5 30L25.5 40.5L35 35.25Z" fill="#FFFFFF"/><path d="M8 50Q11 48.4 14 50Q17 51.6 20 50Q23 48.4 26 50Q29 51.6 32 50Q35 48.4 38 50Q41 51.6 44 50Q47 48.4 50 50Q53 51.6 56 50" fill="none" stroke="#5B9BFF" stroke-width="3.4" stroke-linecap="round"/></svg>
-      SharkyClips
+    <a class="brand" href="index.html" aria-label="FragForge home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#10131D"/><defs><linearGradient id="ffg" x1="0.1" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#55E6FF"/><stop offset="1" stop-color="#7957FF"/></linearGradient></defs><path d="M20 12L55 12L49.4 20L27.4 20L25.8 28L42.8 28L37.4 35L24.4 35L21.8 48L17 52L12 52Z" fill="url(#ffg)"/><path d="M38.1 45a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0 -12.8 0M44.5 41.4L44.5 34.8M44.5 48.6L44.5 55.2M40.9 45L34.3 45M48.1 45L54.7 45" fill="none" stroke="#55E6FF" stroke-width="2.2" stroke-linecap="round"/></svg>
+      FragForge
     </a>
     <nav class="links" aria-label="Site">
       <a href="index.html" aria-current="page">Home</a>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
-      <a href="https://github.com/utkualsir/sharkyclips">GitHub</a>
+      <a href="https://github.com/nvrdiyor/fragforge">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="main" class="wrap">
-  <h1>SharkyClips</h1>
+  <h1>FragForge</h1>
   <p class="tagline">Hunt your best moments.</p>
   <p class="lead">A free, open-source app for streamers. Point it at a stream recording and it finds
     the best moments, writes titles and a description, and renders vertical clips ready for YouTube
     Shorts, TikTok or Reels. Everything runs on your own computer.</p>
   <div class="cta">
-    <a class="btn primary" href="https://github.com/utkualsir/sharkyclips/releases/latest">Download</a>
-    <a class="btn" href="https://github.com/utkualsir/sharkyclips#readme">Read the guide</a>
+    <a class="btn primary" href="https://github.com/nvrdiyor/fragforge/releases/latest">Download</a>
+    <a class="btn" href="https://github.com/nvrdiyor/fragforge#readme">Read the guide</a>
   </div>
 
 <figure class="shot illo" role="img" aria-label="A long stream recording with its hype curve; the peaks become three vertical 9:16 clips">
@@ -60,37 +60,37 @@
     <div class="card"><h3>Stays local</h3><p>No account, no cloud, no telemetry. Your videos never leave your computer unless you upload them.</p></div>
   </div>
 
-  <h2 id="youtube">How SharkyClips uses YouTube</h2>
+  <h2 id="youtube">How FragForge uses YouTube</h2>
   <p>Uploading to YouTube is optional. If you connect your channel in <b>Settings → YouTube</b>,
-    SharkyClips uses the official YouTube API Services to do exactly these things, and only when you
+    FragForge uses the official YouTube API Services to do exactly these things, and only when you
     ask for them:</p>
   <table>
     <thead><tr><th>Action</th><th>Permission (scope)</th><th>When</th></tr></thead>
     <tbody>
-      <tr><td>Upload a clip you set up (title, description, tags, privacy, release time, playlist, thumbnail); change its details or release time, publish it early or delete it when you cancel it before it is public; show which channel is connected; read the views, likes and privacy status of videos uploaded <i>with SharkyClips</i></td><td><code>youtube</code></td><td>When you press <b>Publish now</b> or schedule a clip (uploaded in advance while your PC is on), edit or cancel it in the Library, open Settings, and about every 6 hours while the app runs</td></tr>
+      <tr><td>Upload a clip you set up (title, description, tags, privacy, release time, playlist, thumbnail); change its details or release time, publish it early or delete it when you cancel it before it is public; show which channel is connected; read the views, likes and privacy status of videos uploaded <i>with FragForge</i></td><td><code>youtube</code></td><td>When you press <b>Publish now</b> or schedule a clip (uploaded in advance while your PC is on), edit or cancel it in the Library, open Settings, and about every 6 hours while the app runs</td></tr>
       <tr><td>Read the average view percentage of those same videos, to learn which opening (hook) style keeps your viewers watching</td><td><code>yt-analytics.readonly</code></td><td>Only for clips uploaded as part of a hook test, once they have been public for 48 hours</td></tr>
     </tbody>
   </table>
   <p class="callout">This data is stored only on your computer and is used only to show you your
-    results and to improve the clip scores for <i>your</i> channel. SharkyClips has no server: the
+    results and to improve the clip scores for <i>your</i> channel. FragForge has no server: the
     developers never receive, see or share your YouTube data, and nothing is used for ads.
-    SharkyClips never reads other people's channels, your comments, your subscribers or your
-    watch history. It only changes or deletes videos that were uploaded with SharkyClips, and only
+    FragForge never reads other people's channels, your comments, your subscribers or your
+    watch history. It only changes or deletes videos that were uploaded with FragForge, and only
     when you ask (for example when you edit or cancel a scheduled clip).</p>
   <p>You can disconnect at any time in Settings → YouTube (this revokes the access token at Google),
     or remove the access in your <a href="https://myaccount.google.com/permissions">Google account
     permissions</a>. Read the full <a href="privacy.html">privacy policy</a>.</p>
 
   <h2>Open source</h2>
-  <p>SharkyClips is MIT-licensed. The source code, the installers and every release are on
-    <a href="https://github.com/utkualsir/sharkyclips">GitHub</a>, where you can also report a bug. Questions about this website or the privacy policy:
-    <a href="https://github.com/utkualsir/sharkyclips-site/issues">open an issue here</a>.</p>
+  <p>FragForge is MIT-licensed. The source code, the installers and every release are on
+    <a href="https://github.com/nvrdiyor/fragforge">GitHub</a>, where you can also report a bug. Questions about this website or the privacy policy:
+    <a href="https://github.com/nvrdiyor/fragforge/issues">open an issue here</a>.</p>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>SharkyClips · MIT license</span>
-    <span><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · <a href="https://github.com/utkualsir/sharkyclips-site/issues">Contact</a></span>
+    <span>FragForge · MIT license · built on <a href="https://github.com/utkualsir/sharkyclips">SharkyClips</a></span>
+    <span><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · <a href="https://github.com/nvrdiyor/fragforge/issues">Contact</a></span>
   </div>
 </footer>
 </body>

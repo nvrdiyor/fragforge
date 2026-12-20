@@ -17,7 +17,7 @@ INTENSITY = {"off": 0.0, "subtle": 1.12, "strong": 1.2}
 RAMP_IN, RAMP_OUT, HOLD = 0.35, 0.55, 1.1
 MIN_GAP = 3.5  # seconds between two pulses on the same picture
 
-GAME_CODES_PREFIX = ("df_", "lol_")
+GAME_CODES_PREFIX = ("df_", "lol_", "pubg_", "cs2_")
 SCENE_CODES = {"loudness_spike", "chat_spike", "keyword", "laughter", "pause_then_burst"}
 REACT_CODES = {"laughter", "keyword", "loudness_spike", "scream", "chat_reactions"}
 

@@ -22,6 +22,7 @@ class Language:
 
 
 _ALL = [
+    Language("uz", "Oʻzbekcha", "Uzbek", False, "uz"),  # FragForge: the default language
     Language("tr", "Türkçe", "Turkish", False, "tr"),
     Language("en", "English", "English", False, "en"),
     Language("ru", "Русский", "Russian", False, "ru"),
@@ -33,8 +34,8 @@ _ALL = [
 
 LANGUAGES: dict[str, Language] = {lang.code: lang for lang in _ALL}
 
-DEFAULT_UI_LANGUAGE = "tr"
-DEFAULT_OUTPUT_LANGUAGE = "tr"
+DEFAULT_UI_LANGUAGE = "uz"
+DEFAULT_OUTPUT_LANGUAGE = "uz"
 
 
 def codes() -> list[str]:

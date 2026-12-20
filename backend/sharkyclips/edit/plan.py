@@ -564,7 +564,7 @@ def build(project: Project, cand: dict, opts, *, vertical: bool = True, fps: flo
                     auto.append((a2, b2, "silence"))
         protect = [(t - 0.8, t + 1.6) for t in laugh_times(project, start, end)]
         protect += [(float(r["t"]) - 0.8, float(r["t"]) + 1.6) for r in cand.get("reasons") or []
-                    if str(r.get("code")) in PROTECT_CODES or str(r.get("code", "")).startswith(("df_", "lol_"))]
+                    if str(r.get("code")) in PROTECT_CODES or str(r.get("code", "")).startswith(("df_", "lol_", "pubg_", "cs2_"))]
         kept_auto = []
         for a, b, kind in auto:
             for x, y in subtract([(a, b)], protect):
