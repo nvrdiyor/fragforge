@@ -31,6 +31,8 @@ ButtonFinish=Tugatish
 Source: "bundle\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 Source: "post-install.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
+Source: "setup-progress.ps1"; DestDir: "{app}"; Flags: ignoreversion
+
 [Icons]
 Name: "{userprograms}\FragForge"; Filename: "{app}\FragForge.exe"; WorkingDir: "{app}"
 Name: "{userdesktop}\FragForge"; Filename: "{app}\FragForge.exe"; WorkingDir: "{app}"
@@ -45,6 +47,38 @@ Type: files; Name: "{app}\setup.log"
 Type: files; Name: "{app}\setup-error.txt"
 
 [Code]
+procedure ShowProgress(const S: String; const Error, FirstLine: Boolean);
+var
+  Fields: TStringList;
+  Percent: Integer;
+begin
+  if Error or (Pos('FFPROGRESS' + #9, S) <> 1) then Exit;
+  Fields := TStringList.Create;
+  try
+    Fields.StrictDelimiter := True;
+    Fields.Delimiter := #9;
+    Fields.DelimitedText := S;
+    if Fields.Count <> 4 then Exit;
+    Percent := StrToIntDef(Fields[1], -1);
+    WizardForm.StatusLabel.Caption := Fields[2];
+    WizardForm.FilenameLabel.Caption := Fields[3];
+    if (Percent >= 0) and (Percent <= 100) then begin
+      WizardForm.ProgressGauge.Style := npbstNormal;
+      WizardForm.ProgressGauge.Max := 100;
+      WizardForm.ProgressGauge.Position := Percent;
+    end else
+      WizardForm.ProgressGauge.Style := npbstMarquee;
+  finally
+    Fields.Free;
+  end;
+end;
+
+procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
+begin
+  if MaxProgress > 0 then
+    WizardForm.StatusLabel.Caption := Format('Dastur fayllari yozilmoqda   %d%%', [Round(100.0 * CurProgress / MaxProgress)]);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Code: Integer;
@@ -56,10 +90,16 @@ begin
     WizardForm.StatusLabel.Caption := 'Paketlar va AI modellari yuklanmoqda. Oynani yopmang.';
     Journal := ExpandConstant('{app}\setup.log');
     WizardForm.FilenameLabel.Caption := Journal;
-    if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-      ExpandConstant('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{app}\post-install.ps1"'),
-      ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) then
+    WizardForm.ProgressGauge.Style := npbstMarquee;
+    if not ExecAndLogOutput(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+      ExpandConstant('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{app}\setup-progress.ps1"'),
+      ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code, @ShowProgress) then
       RaiseException('PowerShell ishga tushmadi.');
+    if (Code = 0) or (Code = 2) then begin
+      WizardForm.ProgressGauge.Style := npbstNormal;
+      WizardForm.ProgressGauge.Max := 100;
+      WizardForm.ProgressGauge.Position := 100;
+    end;
     if Code = 2 then
       SuppressibleMsgBox('Ayrim AI modellari yoki qo''shimcha vositalar tayyor emas. Qayta urinish uchun o''rnatgichni oching.' + #13#10 + Journal, mbInformation, MB_OK, IDOK)
     else if Code <> 0 then begin

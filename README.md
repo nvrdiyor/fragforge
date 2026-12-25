@@ -8,7 +8,7 @@
 <p align="center"><b>PLAY. FRAG. CREATE.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.55-7957FF" alt="Version 1.2.55">
+  <img src="https://img.shields.io/badge/version-1.2.56-7957FF" alt="Version 1.2.56">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-222B3D" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Windows%2011-10131D?logo=windows&logoColor=55E6FF" alt="Windows 11">
   <img src="https://img.shields.io/badge/100%25-local-55E6FF" alt="100% local">

@@ -6,6 +6,9 @@ $env:PYTHONUTF8 = '1'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $env:PIP_DISABLE_PIP_VERSION_CHECK = '1'
 $env:PIP_NO_INPUT = '1'
+$env:PIP_PROGRESS_BAR = 'raw'
+$env:PYTHONUNBUFFERED = '1'
+$env:FRAGFORGE_SETUP_PROGRESS = '1'
 $script:partial = $false
 Set-Content $log "FragForge $(Get-Date)" -Encoding UTF8
 

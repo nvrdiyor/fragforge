@@ -8,6 +8,9 @@ called ClipForge before 1.2.1): the entries up to 1.2.52 are SharkyClips' own hi
 Each entry is in English, then Turkish; short summaries in the other UI languages follow in
 `<!-- lang:xx -->` blocks. The app's "What's new" window shows the block of the UI language.
 
+## [1.2.56] - 2026-12-26
+- The Windows setup window now shows the current installation stage, elapsed time and live percentages for downloads that report a size.
+
 ## [1.2.55] - 2026-12-26
 - Windows setup includes its own 64-bit Python 3.12.10 runtime. A stale system Python registration no longer blocks installation.
 - Setup reports the failed component and records details in setup.log.

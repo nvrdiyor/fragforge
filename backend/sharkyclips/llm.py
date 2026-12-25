@@ -315,9 +315,16 @@ def ensure_model(name: str) -> None:
     with download_progress() as prog:
         task = prog.add_task("Downloading LLM", total=100)
 
+        last_report = None
+
         def cb(status: str, frac: float | None) -> None:
+            nonlocal last_report
             if frac is not None:
                 prog.update(task, completed=frac * 100)
+                report = (int(frac * 100), status)
+                if os.environ.get("FRAGFORGE_SETUP_PROGRESS") == "1" and report != last_report:
+                    print(f"FFMODEL {report[0]} {name} {status}", flush=True)
+                    last_report = report
 
         pull_model(name, cb)
         prog.update(task, completed=100)
