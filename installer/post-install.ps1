@@ -18,20 +18,6 @@ function RunTool([string]$exe, [string[]]$options) {
     & $exe @options 2>&1 | ForEach-Object { Note "$_" }
     if ($LASTEXITCODE -ne 0) { throw "$exe exit code $LASTEXITCODE" }
 }
-function GetPython312 {
-    $paths = @("$env:LOCALAPPDATA\Programs\Python\Python312\python.exe",
-               "$env:ProgramFiles\Python312\python.exe",
-               "$env:LOCALAPPDATA\Python\pythoncore-3.12-64\python.exe")
-    if (Get-Command py.exe -ErrorAction SilentlyContinue) {
-        try { $paths += (& py.exe -3.12 -c 'import sys;print(sys.executable)' 2>$null) } catch {}
-    }
-    foreach ($path in $paths) {
-        if ($path -and (Test-Path -LiteralPath $path)) {
-            & $path -c 'import sys;sys.exit(0 if sys.version_info[:2]==(3,12) and sys.maxsize>2**32 else 1)'
-            if ($LASTEXITCODE -eq 0) { return $path }
-        }
-    }
-}
 function HasWebView {
     foreach ($base in @("${env:ProgramFiles(x86)}", "$env:LOCALAPPDATA", "$env:ProgramFiles")) {
         if (Test-Path "$base\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe") { return $true }
@@ -40,15 +26,14 @@ function HasWebView {
 }
 function InstallComponent([string]$id) {
     if (!(Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'Install Microsoft App Installer (winget).' }
-    RunTool 'winget.exe' @('install','-e','--id',$id,'--source','winget','--silent','--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
+    RunTool 'winget.exe' @('install','-e','--id',$id,'--source','winget','--silent','--force','--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
     $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
 }
 try {
     if (!(HasWebView)) { InstallComponent 'Microsoft.EdgeWebView2Runtime' }
     if (!(HasWebView)) { throw 'WebView2 Runtime missing' }
-    $python = GetPython312
-    if (!$python) { InstallComponent 'Python.Python.3.12'; $python = GetPython312 }
-    if (!$python) { throw 'Python 3.12 x64 missing' }
+    $python = Join-Path $PSScriptRoot 'runtime\python.exe'
+    RunTool $python @('--version')
     if (!(Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) -or !(Get-Command ffprobe.exe -ErrorAction SilentlyContinue)) {
         InstallComponent 'Gyan.FFmpeg'
     }
@@ -76,6 +61,7 @@ try {
     exit 0
 } catch {
     Note "$_"
+    Set-Content -LiteralPath (Join-Path $PSScriptRoot "setup-error.txt") -Value $_.Exception.Message -Encoding UTF8
     Note $_.ScriptStackTrace
     exit 1
 }

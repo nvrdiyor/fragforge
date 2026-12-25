@@ -8,6 +8,10 @@ called ClipForge before 1.2.1): the entries up to 1.2.52 are SharkyClips' own hi
 Each entry is in English, then Turkish; short summaries in the other UI languages follow in
 `<!-- lang:xx -->` blocks. The app's "What's new" window shows the block of the UI language.
 
+## [1.2.55] - 2026-12-26
+- Windows setup includes its own 64-bit Python 3.12.10 runtime. A stale system Python registration no longer blocks installation.
+- Setup reports the failed component and records details in setup.log.
+
 ## [1.2.54] - 2026-12-25
 ### Windows desktop
 - Open FragForge in its own WebView2 window from the desktop or Start menu.

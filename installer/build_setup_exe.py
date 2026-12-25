@@ -1,6 +1,7 @@
-﻿"""Build the per-user Windows desktop installer with .NET Framework and Inno Setup 6."""
+"""Build the per-user Windows desktop installer with .NET Framework and Inno Setup 6."""
 import hashlib
 import os
+import tempfile
 import shutil
 import subprocess
 import urllib.request
@@ -14,8 +15,28 @@ SDK = HERE / "wv.zip"
 VERSION = "1.0.2903.40"
 
 
+def bundle_python():
+    """Ship a private CPython so stale Windows package registrations cannot block setup."""
+    name = "python.3.12.10.nupkg"
+    package = Path(tempfile.gettempdir()) / name
+    digest = "0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8"
+    if not package.exists() or hashlib.sha256(package.read_bytes()).hexdigest() != digest:
+        urllib.request.urlretrieve(
+            "https://api.nuget.org/v3-flatcontainer/python/3.12.10/" + name, package)
+    if hashlib.sha256(package.read_bytes()).hexdigest() != digest:
+        raise SystemExit("Python runtime checksum mismatch")
+    with zipfile.ZipFile(package) as archive:
+        for member in archive.infolist():
+            if member.filename.startswith("tools/") and not member.is_dir():
+                dest = BUNDLE_DIR / "runtime" / member.filename[len("tools/"):]
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(member) as source, dest.open("wb") as output:
+                    shutil.copyfileobj(source, output)
+
+
 def main():
     build_bundle()
+    bundle_python()
     if not SDK.exists():
         urllib.request.urlretrieve(
             f"https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/{VERSION}/"

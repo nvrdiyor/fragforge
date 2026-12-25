@@ -1,4 +1,4 @@
-﻿[Setup]
+[Setup]
 AppId=FragForge.Desktop
 AppName=FragForge
 AppVersion={#Version}
@@ -22,7 +22,7 @@ ExtraDiskSpaceRequired=10000000000
 
 [Messages]
 WelcomeLabel1=FragForge {#Version}
-WelcomeLabel2=Dastur alohida oynada ishlaydi. Internetga ulaning va taxminan 12 GB joy tayyorlang.%n%nO'rnatgich Python 3.12, WebView2, FFmpeg, Git, Deno, Ollama va kerakli AI modellarini tekshiradi. Yetishmayotgan qismlar yuklanadi. Bu biroz vaqt olishi mumkin.
+WelcomeLabel2=Dastur alohida oynada ishlaydi. Internetga ulaning va taxminan 12 GB joy tayyorlang.%n%nPython 3.12 paketga kiritilgan. O'rnatgich WebView2, FFmpeg, Git, Deno, Ollama va kerakli AI modellarini tekshiradi. Yetishmayotgan qismlar yuklanadi. Bu biroz vaqt olishi mumkin.
 ButtonNext=Keyingi >
 ButtonInstall=O'rnatish
 ButtonFinish=Tugatish
@@ -42,12 +42,15 @@ Filename: "{app}\FragForge.exe"; Description: "FragForge dasturini ochish"; Flag
 Type: filesandordirs; Name: "{app}\.venv"
 Type: files; Name: "{app}\desktop.log"
 Type: files; Name: "{app}\setup.log"
+Type: files; Name: "{app}\setup-error.txt"
 
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Code: Integer;
   Journal: String;
+  Details: TArrayOfString;
+  Reason: String;
 begin
   if CurStep = ssPostInstall then begin
     WizardForm.StatusLabel.Caption := 'Paketlar va AI modellari yuklanmoqda. Oynani yopmang.';
@@ -59,7 +62,11 @@ begin
       RaiseException('PowerShell ishga tushmadi.');
     if Code = 2 then
       SuppressibleMsgBox('Ayrim AI modellari yoki qo''shimcha vositalar tayyor emas. Qayta urinish uchun o''rnatgichni oching.' + #13#10 + Journal, mbInformation, MB_OK, IDOK)
-    else if Code <> 0 then
-      RaiseException('O''rnatishda xato. Internetni tekshiring va qayta urinib ko''ring.' + #13#10 + Journal);
+    else if Code <> 0 then begin
+      Reason := 'Komponentni sozlashda xato.';
+      if LoadStringsFromFile(ExpandConstant('{app}\setup-error.txt'), Details) then
+        if GetArrayLength(Details) > 0 then Reason := Details[0];
+      RaiseException(Reason + #13#10 + Journal);
+    end;
   end;
 end;
