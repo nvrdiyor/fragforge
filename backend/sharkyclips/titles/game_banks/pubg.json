@@ -1,0 +1,401 @@
+{
+  "id": "pubg",
+  "name": "PUBG: Battlegrounds",
+  "short": "pubg",
+  "aliases": [
+    "pubg: battlegrounds",
+    "pubg battlegrounds",
+    "playerunknown's battlegrounds",
+    "playerunknowns battlegrounds",
+    "pubg pc",
+    "pubg steam",
+    "pubg"
+  ],
+  "hashtags": [
+    "#pubg",
+    "#pubgbattlegrounds",
+    "#pubgpc",
+    "#pubgclips",
+    "#chickendinner"
+  ],
+  "tags": [
+    "pubg",
+    "pubg battlegrounds",
+    "pubg pc",
+    "pubg steam",
+    "pubg clips",
+    "pubg highlights",
+    "pubg shorts",
+    "pubg gameplay",
+    "pubg o'zbekcha",
+    "pubg uzbek"
+  ],
+  "search": {
+    "uz": [
+      "pubg o'zbekcha",
+      "pubg {term}",
+      "pubg {event}",
+      "pubg uzbek",
+      "pubg kulgili lahzalar"
+    ],
+    "tr": [
+      "pubg türkçe",
+      "pubg komik anlar",
+      "pubg {term}",
+      "pubg {event}",
+      "pubg pc türkçe"
+    ],
+    "en": [
+      "pubg funny moments",
+      "pubg {term}",
+      "pubg {event}",
+      "{term} pubg highlights",
+      "pubg pc highlights"
+    ]
+  },
+  "terms": {
+    "maps": [
+      "Erangel",
+      "Miramar",
+      "Sanhok",
+      "Vikendi",
+      "Taego",
+      "Deston",
+      "Rondo",
+      "Karakin",
+      "Paramo",
+      "Haven"
+    ],
+    "weapons": [
+      "M416",
+      "AKM",
+      "Beryl M762",
+      "Groza",
+      "AUG",
+      "SCAR-L",
+      "ACE32",
+      "Kar98k",
+      "M24",
+      "AWM",
+      "Mk14",
+      "SLR",
+      "Mini 14",
+      "DP-28",
+      "M249",
+      "UMP45",
+      "Vector",
+      "Tommy Gun",
+      "S12K",
+      "DBS",
+      "Crossbow",
+      "Pan"
+    ],
+    "modes": [
+      "ranked",
+      "squad",
+      "duo",
+      "solo",
+      "TPP",
+      "FPP",
+      "reyting"
+    ],
+    "terms": [
+      "airdrop",
+      "blue zone",
+      "red zone",
+      "flare gun",
+      "level 3 helmet",
+      "third party",
+      "knock",
+      "revive"
+    ]
+  },
+  "hashtag_kinds": [
+    "maps",
+    "weapons"
+  ],
+  "ambiguous": [
+    "Pan",
+    "Vector",
+    "AUG",
+    "Haven",
+    "squad",
+    "duo",
+    "solo",
+    "knock",
+    "revive",
+    "ranked"
+  ],
+  "hints": [
+    "erangel",
+    "miramar",
+    "sanhok",
+    "vikendi",
+    "taego",
+    "deston",
+    "chicken dinner",
+    "airdrop",
+    "zona",
+    "blue zone",
+    "m416",
+    "beryl",
+    "kar98",
+    "awm",
+    "groza",
+    "skvad",
+    "nokdaun",
+    "bandaj"
+  ],
+  "events": {
+    "pubg_chicken_dinner": {
+      "word": "CHICKEN DINNER",
+      "label": "Chicken Dinner",
+      "hashtags": [
+        "#chickendinner",
+        "#winnerwinner"
+      ],
+      "tags": [
+        "pubg chicken dinner",
+        "pubg win"
+      ],
+      "say": [
+        "chicken dinner",
+        "winner winner"
+      ]
+    },
+    "pubg_multikill": {
+      "word": "{n} KILL",
+      "label": "{n} kills",
+      "hashtags": [
+        "#multikill"
+      ],
+      "tags": [
+        "pubg multikill"
+      ]
+    },
+    "pubg_headshot": {
+      "word": "HEADSHOT",
+      "label": "Headshot",
+      "hashtags": [
+        "#headshot"
+      ],
+      "tags": [
+        "pubg headshot"
+      ],
+      "say": [
+        "headshot",
+        "hedshot"
+      ]
+    },
+    "pubg_knock": {
+      "word": "KNOCK",
+      "label": "Knock",
+      "hashtags": [],
+      "tags": [
+        "pubg knock"
+      ]
+    },
+    "squad_wipe": {
+      "word": "SQUAD WIPE",
+      "label": "Squad wipe",
+      "hashtags": [
+        "#squadwipe"
+      ],
+      "tags": [
+        "pubg squad wipe"
+      ],
+      "say": [
+        "squad wipe",
+        "full squad",
+        "butun skvad"
+      ]
+    },
+    "airdrop": {
+      "word": "AIRDROP",
+      "label": "Airdrop",
+      "hashtags": [
+        "#airdrop"
+      ],
+      "tags": [
+        "pubg airdrop"
+      ],
+      "say": [
+        "airdrop",
+        "ayrdrop",
+        "aerdrop"
+      ]
+    }
+  },
+  "keywords": [
+    "CHICKEN DINNER",
+    "SQUAD WIPE",
+    "HEADSHOT",
+    "1v4",
+    "1v3",
+    "1v2",
+    "AIRDROP",
+    "AWM",
+    "QOYIL",
+    "ZOʻR",
+    "AQLDAN OZDIM",
+    "EFSANE",
+    "INSANE"
+  ],
+  "vocab": {
+    "uz": [
+      "zona",
+      "skvad",
+      "nokdaun",
+      "airdrop",
+      "snayper",
+      "bandaj",
+      "jamoa",
+      "gʻalaba",
+      "oʻq"
+    ],
+    "tr": [
+      "zone",
+      "squad",
+      "knock",
+      "airdrop",
+      "sniper",
+      "bandaj",
+      "takım",
+      "kazandık",
+      "kafa"
+    ],
+    "en": [
+      "zone",
+      "squad",
+      "knock",
+      "airdrop",
+      "sniper",
+      "third party",
+      "team",
+      "winner",
+      "headshot"
+    ]
+  },
+  "moments": {
+    "funny": {
+      "hashtags": {
+        "uz": [
+          "#kulgili"
+        ],
+        "tr": [
+          "#komikanlar"
+        ],
+        "en": [
+          "#pubgfunny"
+        ]
+      },
+      "tags": {
+        "uz": [
+          "pubg kulgili"
+        ],
+        "tr": [
+          "pubg komik anlar"
+        ],
+        "en": [
+          "pubg funny moments"
+        ]
+      }
+    },
+    "fail": {
+      "hashtags": {
+        "uz": [
+          "#kulgili"
+        ],
+        "tr": [
+          "#komikanlar"
+        ],
+        "en": [
+          "#pubgfails"
+        ]
+      },
+      "tags": {
+        "uz": [
+          "pubg xatolar"
+        ],
+        "tr": [
+          "pubg komik anlar"
+        ],
+        "en": [
+          "pubg fails"
+        ]
+      }
+    },
+    "skill": {
+      "hashtags": {
+        "uz": [
+          "#clutch"
+        ],
+        "tr": [
+          "#clutch"
+        ],
+        "en": [
+          "#clutch"
+        ]
+      },
+      "tags": {
+        "uz": [
+          "pubg clutch"
+        ],
+        "tr": [
+          "pubg clutch"
+        ],
+        "en": [
+          "pubg clutch"
+        ]
+      }
+    },
+    "exciting": {
+      "hashtags": {
+        "uz": [
+          "#pubghighlights"
+        ],
+        "tr": [
+          "#pubghighlights"
+        ],
+        "en": [
+          "#pubghighlights"
+        ]
+      },
+      "tags": {
+        "uz": [
+          "pubg eng zoʻr lahzalar"
+        ],
+        "tr": [
+          "pubg en iyi anlar"
+        ],
+        "en": [
+          "pubg best moments"
+        ]
+      }
+    },
+    "emotional": {
+      "hashtags": {
+        "uz": [
+          "#pubgclips"
+        ],
+        "tr": [
+          "#pubgclips"
+        ],
+        "en": [
+          "#pubgclips"
+        ]
+      },
+      "tags": {
+        "uz": [
+          "pubg stream lahzalari"
+        ],
+        "tr": [
+          "pubg yayın anları"
+        ],
+        "en": [
+          "pubg stream moments"
+        ]
+      }
+    }
+  }
+}
