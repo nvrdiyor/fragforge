@@ -1,16 +1,18 @@
-# FragForge’ga hissa qo‘shish
+# Contributing to FragForge
 
-Loyihani [nvrdiyor](https://github.com/nvrdiyor) yuritadi. Xatolar, o‘zbekcha tarjimalar, o‘yin hodisalarini aniqlash bo‘yicha misollar va pull requestlar qabul qilinadi.
+[**nvrdiyor**](https://github.com/nvrdiyor) maintains FragForge. We welcome bug reports, translations, improvements to game detection, and pull requests.
 
-## Xato haqida xabar berish
+## Report a bug
 
-[Issue oching](https://github.com/nvrdiyor/fragforge/issues/new/choose). FragForge versiyasi, Windows versiyasi, videokarta, bajarilgan qadamlar va kutgan natijangizni yozing. O‘rnatish yoki ochilish xatosi uchun `%LOCALAPPDATA%\Programs\FragForge` papkasidagi `setup.log` yoki `desktop.log` faylidan kerakli satrlarni qo‘shing. Shaxsiy yo‘llar, tokenlar va videolarni olib tashlang. Xavfsizlik muammosi bo‘lsa, [SECURITY.md](SECURITY.md) fayliga qarang.
+[Open an issue](https://github.com/nvrdiyor/fragforge/issues/new/choose) and include your FragForge version, Windows version, GPU, steps to reproduce the problem, and what you expected to happen.
 
-PUBG va CS2 uchun ekran o‘lchami, HUD masshtabi, interfeys tili va hodisa vaqtini ko‘rsating. Masalan, «02:14 da bitta kill ikki marta sanaldi». Imkon bo‘lsa, shaxsiy ma’lumotsiz sun’iy kadr yordamida xatoni takrorlaydigan test yozing.
+For installation or startup problems, include relevant lines from `setup.log` or `desktop.log` in `%LOCALAPPDATA%\Programs\FragForge`. Remove personal file paths and tokens. Keep private videos out of public issues. For security reports, follow [SECURITY.md](SECURITY.md).
 
-## Dasturlash muhiti
+For PUBG or Counter-Strike 2 detection errors, include the screen resolution, HUD scale, interface language, and timestamp. For example, “At 02:14, FragForge counted the same kill twice.” If possible, add a test that reproduces the problem with a synthetic frame.
 
-Python 3.12 x64, Git, FFmpeg va Node.js 24 kerak. PowerShell’da quyidagi buyruqlarni bajaring.
+## Set up a development environment
+
+Install Python 3.12 x64, Git, FFmpeg, and Node.js 24. If you plan to submit changes, fork the repository and replace `nvrdiyor` in the clone URL with your GitHub username. Run these commands in PowerShell.
 
 ```powershell
 git clone https://github.com/nvrdiyor/fragforge.git
@@ -21,9 +23,11 @@ npm --prefix frontend ci
 .\.venv\Scripts\python.exe backend/cli.py serve --no-browser
 ```
 
-Mahalliy sinov uchun `http://127.0.0.1:8000` manzilini oching. Jonli interfeys tahriri uchun boshqa terminalda `npm --prefix frontend run dev` buyrug‘ini bajaring.
+Open `http://127.0.0.1:8000` to test the local build. For live UI changes, run `npm --prefix frontend run dev` in a second terminal from the repository root and open the URL it prints.
 
-## Pull requestdan oldin
+## Test your changes
+
+Run these checks from the repository root.
 
 ```powershell
 .\.venv\Scripts\python.exe -m ruff check backend installer
@@ -32,10 +36,13 @@ npm --prefix frontend run build
 node frontend/scripts/check-i18n.mjs
 ```
 
-- Forkingizda alohida branch oching. Pull requestni [main](https://github.com/nvrdiyor/fragforge/tree/main) uchun yuboring. Nimani o‘zgartirganingizni va qanday tekshirganingizni yozing.
-- Interfeys o‘zgarsa, sakkiz tildagi kalitlarni va `frontend/dist` fayllarini yangilang.
-- O‘yin qoidalari `backend/sharkyclips/game/` papkasida. Tasdiqlangan hodisalarni taxminlardan ajrating. Sinovlar `backend/tests/test_game_fragforge.py` faylida.
-- Windows o‘rnatgichini yig‘ish uchun Inno Setup 6 va .NET Framework kerak. `py -3.12 installer/build_setup_exe.py` buyrug‘idan keyin `installer/dist/FragForge-Setup.exe` faylini sinang. EXE, jurnallar, AI modellari va shaxsiy sozlamalarni Git’ga qo‘shmang.
+- **Interface changes** — Keep translation keys consistent across all eight languages and commit the rebuilt `frontend/dist` files.
+- **Game detection** — Update the rules in `backend/sharkyclips/game/` and add regression tests in `backend/tests/test_game_fragforge.py`. Keep confirmed events separate from estimates.
+- **Windows installer** — Install Inno Setup 6 and .NET Framework. Run `py -3.12 installer/build_setup_exe.py` and test `installer/dist/FragForge-Setup.exe`.
+
+## Submit a pull request
+
+Create a branch in your fork and open a pull request against [main](https://github.com/nvrdiyor/fragforge/tree/main). Describe what changed and how you tested it. Keep executables, logs, AI models, and personal settings out of your commits.
 
 ## License
 
