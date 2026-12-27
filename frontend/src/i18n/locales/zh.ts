@@ -1,4 +1,13 @@
 const zh: Record<string, string> = {
+  "shorts.title": "短视频预览",
+  "shorts.rating": "精彩度",
+  "shorts.low": "低 · 0–39",
+  "shorts.medium": "中 · 40–74",
+  "shorts.high": "高 · 75–100",
+  "shorts.empty": "没有符合此评分的片段，请选择其他筛选条件。",
+  "shorts.render": "渲染所选片段",
+  "shorts.download": "下载短视频",
+  "shorts.redo": "重新识别语音",
   "nav.library": "项目",
   "nav.settings": "设置",
   "theme.toggle": "切换主题",

@@ -189,7 +189,7 @@ def apply_shapes(project: Project, clip_ids: list[str], on_progress=None) -> dic
     return {"shaped": len(shapes), "trimmed": changed}
 
 
-def submit_shape(project_id: str, clip_ids: list[str]) -> Job:
+def submit_shape(project_id: str, clip_ids: list[str], render_only: str | None = None) -> Job:
     A = _app()
 
     def run(job: Job):
@@ -197,8 +197,13 @@ def submit_shape(project_id: str, clip_ids: list[str]) -> Job:
         A.jobs.update(job, stage="shaping", progress=0.0)
         return apply_shapes(project, clip_ids, lambda f: A.jobs.update(job, progress=f))
 
+    def then(_job: Job):
+        if render_only:
+            ensure_renders(A.get_project(project_id), auto=False, only=render_only, explicit=True)
+
+    key = f"shape:{project_id}:{render_only}" if render_only else f"shape:{project_id}"
     with automatic():
-        return A.jobs.submit("shape", "io", project_id, {"clip_ids": clip_ids}, run, key=f"shape:{project_id}")
+        return A.jobs.submit("shape", "io", project_id, {"clip_ids": clip_ids}, run, then, key=key)
 
 
 def ensure_renders(project: Project, auto: bool = True, only: str | None = None,
@@ -207,6 +212,8 @@ def ensure_renders(project: Project, auto: bool = True, only: str | None = None,
     auto=True (after a job ended) leaves clips whose last render failed alone (no retry loop).
     A clip whose render the user cancelled stays as it is (1.2.24) unless explicit=True (the
     user pressed Try again / edited that clip)."""
+    if only is None and not E.load(project)["auto"]:
+        return []  # Manual projects render only on request.
     if not explicit:
         with automatic():
             return _ensure_renders(project, auto, only, False)
@@ -228,7 +235,7 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
         todo = [c["id"] for c in top if (not only or c["id"] == only) and shaping.needs_shape(
             shape_of(data, c["id"]), c, None if ups.get(c["id"]) else shaping.target(mode, c))]
         if todo:
-            submit_shape(project.id, todo)
+            submit_shape(project.id, todo, only if not data["auto"] else None)
             return []
     clips = state.load_clips(project)
     rj = _render_jobs(project.id)
@@ -521,7 +528,7 @@ def install(jobs) -> None:
 STEP_KEYS = ("download", "transcribe", "find", "titles", "render")
 
 
-def _steps(project: Project, hl: dict, top: list[dict], rstates: list[dict]) -> tuple[list[dict], float | None]:
+def _steps(project: Project, hl: dict, top: list[dict], rstates: list[dict], auto: bool) -> tuple[list[dict], float | None]:
     A = _app()
     js = [j for j in A.jobs.for_project(project.id) if j.status in ACTIVE]
     by = {}
@@ -545,6 +552,8 @@ def _steps(project: Project, hl: dict, top: list[dict], rstates: list[dict]) -> 
                              ("find", has_h, ("highlights", "facecam", "voices", "proofread")),
                              ("titles", analyzed, ("analyze",)),
                              ("render", rendered, ("shape", "render"))):
+        if key == "render" and not auto and not any(k in by for k in kinds):
+            continue
         s, prog = st(done, *kinds)
         if key == "render" and s == "todo" and any(r["status"] in ("rendering", "queued") for r in rstates):
             s = "active"
@@ -570,7 +579,7 @@ def _steps(project: Project, hl: dict, top: list[dict], rstates: list[dict]) -> 
             todo = [r for r in rstates if r["status"] != "ready"] or top
             left += sum(2.0 + 30 * speed for _ in todo)
     busy = any(s["status"] == "active" for s in steps)
-    return steps, (round(left) if busy or not rendered else None)
+    return steps, (round(left) if busy or (auto and not rendered) else None)
 
 
 def _platform_state(project: Project, cid: str, recs: dict) -> dict:
@@ -642,7 +651,7 @@ def view(project: Project) -> dict:
             "platforms": _platform_state(project, c["id"], precs.get(c["id"]) or {}),
             "posts": multipost.clip_states(project, c["id"]),
         })
-    steps, eta = _steps(project, hl, top, rstates)
+    steps, eta = _steps(project, hl, top, rstates, data["auto"])
     active = [j for j in A.jobs.for_project(project.id) if j.status in ACTIVE]
     last = sorted(A.jobs.for_project(project.id), key=lambda j: j.created)
     err = None
@@ -653,6 +662,7 @@ def view(project: Project) -> dict:
     return {
         "id": project.id, "title": meta.get("title") or project.id, "mode": meta.get("mode") or "gaming",
         "mode_auto": data["mode_auto"], "duration": dur, "easy": data["easy"],
+        "manual_shorts": not data["auto"],
         "state": "working" if working else ("error" if err and not top else "ready" if top else "empty"),
         "steps": steps, "eta_seconds": eta, "error": err,
         "clips": cards, "total": len(allc), "shown": data["shown"], "music_available": music_ok,
@@ -753,7 +763,7 @@ def api_create(body: dict, request: Request) -> dict:
             raise SharkyClipsError(f"File not found: {source}")
     real = mode if mode != "auto" else (config.get("default_mode") or "gaming")
     title = source if is_url(source) else Path(source).name
-    job = A.submit_import(source, real, language, title, extra={"easy": True, "mode_auto": mode == "auto"})
+    job = A.submit_import(source, real, language, title, extra={"easy": True, "mode_auto": mode == "auto", "full_upload": False})
     return job.to_dict()
 
 

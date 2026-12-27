@@ -37,6 +37,7 @@ export default function EasyHome() {
   const [link, setLink] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<Mode | "auto">("auto");
+  const [language, setLanguage] = useState("auto");
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [upload, setUpload] = useState<number | null>(null);
@@ -112,12 +113,12 @@ export default function EasyHome() {
     try {
       let j;
       if (file) {
-        const up = uploadEasyFile(file, mode, setUpload);
+        const up = uploadEasyFile(file, mode, setUpload, language);
         abortRef.current = up.abort;
         j = await up.promise;
       } else {
         const v = link.trim();
-        j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language: "auto" } : { path: v, mode, language: "auto" });
+        j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language } : { path: v, mode, language });
       }
       writePending(j.id);
       setPending(j.id);
@@ -151,7 +152,6 @@ export default function EasyHome() {
               { key: "transcribe", status: "todo", progress: null },
               { key: "find", status: "todo", progress: null },
               { key: "titles", status: "todo", progress: null },
-              { key: "render", status: "todo", progress: null },
             ]}
             eta={null}
           />
@@ -226,6 +226,7 @@ export default function EasyHome() {
           </div>
 
           <div className="ez-create-row">
+            <label>{t("new.language")} <select value={language} onChange={e => setLanguage(e.target.value)}><option value="auto">{t("new.lang_auto")}</option>{meta?.languages.map(l => <option key={l.code} value={l.code}>{l.native_name}</option>)}</select></label>
             <ModeChip value={mode} onChange={setMode} allowAuto />
             <button type="submit" className="btn btn-primary btn-xl" disabled={!can} data-tour="find">
               {busy ? <span className="spinner" style={{ borderTopColor: "currentColor" }} /> : <Icon name="sparkles" />}

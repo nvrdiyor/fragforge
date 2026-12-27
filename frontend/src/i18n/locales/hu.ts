@@ -1,4 +1,13 @@
 const hu: Record<string, string> = {
+  "shorts.title": "Shorts előnézet",
+  "shorts.rating": "Értékelés",
+  "shorts.low": "Alacsony · 0–39",
+  "shorts.medium": "Közepes · 40–74",
+  "shorts.high": "Magas · 75–100",
+  "shorts.empty": "Nincs megfelelő jelenet. Válassz másik szűrőt.",
+  "shorts.render": "Kijelölt jelenetek renderelése",
+  "shorts.download": "Short letöltése",
+  "shorts.redo": "Beszéd újbóli felismerése",
   "nav.library": "Projektek",
   "nav.settings": "Beállítások",
   "theme.toggle": "Téma váltása",

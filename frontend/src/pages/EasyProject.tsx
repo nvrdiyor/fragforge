@@ -1,3 +1,4 @@
+import ShortsPlanner from "../components/ShortsPlanner";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
@@ -290,6 +291,7 @@ export default function EasyProject({ id }: { id: string }) {
         )}
       </div>
 
+      {view.manual_shorts && <ShortsPlanner key={id} id={id} analyzing={working} />}
       {working && <EasyProgress steps={view.steps} eta={view.eta_seconds} compact={view.clips.length > 0} />}
 
       {view.state === "error" && view.error && (
@@ -317,7 +319,7 @@ export default function EasyProject({ id }: { id: string }) {
 
       {view.clips.length > 0 && (
         <>
-          <h2 className="ez-section-title">{t("easy.best_clips")}</h2>
+          <details open={view.manual_shorts ? undefined : true}><summary className="ez-section-title">{t("easy.best_clips")}</summary>
           <ul className="ez-grid" aria-label={t("easy.best_clips")}>
             {view.clips.map((c) => (
               <ClipCard
@@ -347,6 +349,7 @@ export default function EasyProject({ id }: { id: string }) {
               </button>
             </div>
           )}
+          </details>
         </>
       )}
 

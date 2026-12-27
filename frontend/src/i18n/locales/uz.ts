@@ -1,5 +1,14 @@
 // Oʻzbekcha (lotin). FragForge interfeysi. Kalitlar en.ts bilan bir xil.
 const uz: Record<string, string> = {
+  "shorts.title": "Shorts rejasi",
+  "shorts.rating": "Lahza reytingi",
+  "shorts.low": "Past · 0–39",
+  "shorts.medium": "O‘rta · 40–74",
+  "shorts.high": "Yuqori · 75–100",
+  "shorts.empty": "Bu reytingga mos lahza topilmadi. Boshqa filtrni tanlang.",
+  "shorts.render": "Tanlangan lahzalarni render qilish",
+  "shorts.download": "Shorts yuklab olish",
+  "shorts.redo": "Subtitrlarni qayta tanish",
   "nav.library": "Loyihalar",
   "nav.settings": "Sozlamalar",
   "theme.toggle": "Mavzuni almashtirish",

@@ -1,4 +1,13 @@
 const de: Record<string, string> = {
+  "shorts.title": "Shorts-Vorschau",
+  "shorts.rating": "Bewertung",
+  "shorts.low": "Niedrig · 0–39",
+  "shorts.medium": "Mittel · 40–74",
+  "shorts.high": "Hoch · 75–100",
+  "shorts.empty": "Keine passenden Momente. Wähle einen anderen Filter.",
+  "shorts.render": "Auswahl rendern",
+  "shorts.download": "Short herunterladen",
+  "shorts.redo": "Sprache erneut erkennen",
   "nav.library": "Projekte",
   "nav.settings": "Einstellungen",
   "theme.toggle": "Design wechseln",

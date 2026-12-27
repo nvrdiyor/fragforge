@@ -2240,6 +2240,7 @@ export interface EasyView {
   title: string;
   mode: Mode;
   mode_auto: boolean;
+  manual_shorts?: boolean;
   duration: number;
   easy: boolean;
   state: "working" | "ready" | "error" | "empty";
@@ -2400,9 +2401,10 @@ export function uploadEasyFile(
   file: File,
   mode: Mode | "auto",
   onProgress: (fraction: number) => void,
+  language = "auto",
 ): { promise: Promise<Job>; abort: () => void } {
   const xhr = new XMLHttpRequest();
-  const q = new URLSearchParams({ filename: file.name, mode, language: "auto", easy: "true" });
+  const q = new URLSearchParams({ filename: file.name, mode, language, easy: "true" });
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");

@@ -1,4 +1,13 @@
 const tr: Record<string, string> = {
+  "shorts.title": "Shorts önizlemesi",
+  "shorts.rating": "An puanı",
+  "shorts.low": "Düşük · 0–39",
+  "shorts.medium": "Orta · 40–74",
+  "shorts.high": "Yüksek · 75–100",
+  "shorts.empty": "Bu puana uygun an yok. Başka bir filtre seçin.",
+  "shorts.render": "Seçimi işle",
+  "shorts.download": "Short indir",
+  "shorts.redo": "Konuşmayı yeniden tanı",
   "nav.library": "Projeler",
   "nav.settings": "Ayarlar",
   "theme.toggle": "Temayı değiştir",

@@ -214,6 +214,8 @@ def cached_fixes(project: Project, cid: str | None) -> dict[str, str]:
     if not p.is_file():
         return {}
     try:
+        if project.transcript_path.is_file() and p.stat().st_mtime_ns < project.transcript_path.stat().st_mtime_ns:
+            return {}
         return dict(read_json(p).get("fixes") or {})
     except Exception:  # noqa: BLE001
         return {}

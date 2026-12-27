@@ -8,6 +8,38 @@ called ClipForge before 1.2.1): the entries up to 1.2.52 are SharkyClips' own hi
 Each entry is in English, then Turkish; short summaries in the other UI languages follow in
 `<!-- lang:xx -->` blocks. The app's "What's new" window shows the block of the UI language.
 
+## [1.2.57] - 2026-12-27
+- Choose the spoken language for Easy imports or regenerate subtitles in an existing project. Automatic transcription can follow language changes during a recording.
+- Preview low-, medium- or high-rated peaks before encoding. Manual Easy projects render up to two compact vertical Shorts on request, with up to three non-overlapping cuts per Short.
+
+<!-- lang:uz -->
+- Videoni qo‘shayotganda nutq tilini tanlang yoki mavjud loyihada subtitrlarni qayta yarating. Avtomatik rejim yozuv davomida til o‘zgarishini tekshiradi.
+- Lahzalarni reyting bo‘yicha ko‘ring va faqat tanlangan qismlardan bir yoki ikkita vertikal Shorts tayyorlang.
+
+<!-- lang:ru -->
+- Язык речи можно выбрать при импорте или при повторном распознавании субтитров. Автоматический режим проверяет смену языка по ходу записи.
+- Фильтр рейтинга позволяет просмотреть моменты и собрать из выбранных фрагментов один или два вертикальных ролика.
+
+<!-- lang:tr -->
+- İçe aktarırken konuşma dilini seçebilir veya bir projede altyazıları yeniden oluşturabilirsiniz. Otomatik mod kayıt boyunca dil değişikliklerini algılayabilir.
+- Anları puana göre inceleyip seçilen kesitlerden bir veya iki dikey Shorts videosu oluşturabilirsiniz.
+
+<!-- lang:de -->
+- Beim Import oder beim erneuten Erstellen von Untertiteln lässt sich die gesprochene Sprache auswählen. Die Automatik prüft Sprachwechsel während der Aufnahme.
+- Momente nach Bewertung filtern und aus den ausgewählten Ausschnitten bis zu zwei vertikale Shorts erstellen.
+
+<!-- lang:hu -->
+- Importáláskor vagy a feliratok újragenerálásakor kiválasztható a beszélt nyelv. Az automatikus mód a felvétel közbeni nyelvváltást is figyeli.
+- A jelenetek pontszám szerint szűrhetők, majd a kiválasztott részletekből egy vagy két álló videó készíthető.
+
+<!-- lang:ar -->
+- يمكن اختيار لغة الكلام عند استيراد الفيديو أو إعادة إنشاء الترجمة في مشروع سابق. يتحقق الوضع التلقائي من تغيّر اللغة أثناء التسجيل.
+- اعرض اللحظات حسب التقييم ثم أنشئ مقطعًا رأسيًا واحدًا أو مقطعين من الأجزاء المحددة.
+
+<!-- lang:zh -->
+- 导入视频时可以指定对白语言，也可以在现有项目中重新生成字幕。使用自动模式时，程序会在识别过程中检查语言是否发生变化。
+- 先按低、中、高评分筛选片段，在预览中查看分数、起止时间和总时长，然后将符合条件的精彩瞬间合成为一条或两条竖屏短视频。
+
 ## [1.2.56] - 2026-12-26
 - The Windows setup window now shows the current installation stage, elapsed time and live percentages for downloads that report a size.
 

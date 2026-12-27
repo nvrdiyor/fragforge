@@ -56,6 +56,9 @@ def load(project: Project) -> dict | None:
         return None
     try:
         data = read_json(p)
+        if (project.transcript_path.is_file() and p.stat().st_mtime_ns < project.transcript_path.stat().st_mtime_ns
+                and data.get("transcript_created_at") != _transcript_stamp(project)):
+            return None
     except Exception:  # noqa: BLE001
         return None
     return data if isinstance(data, dict) and data.get("version") == VERSION else None
@@ -233,6 +236,8 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
         raise SharkyClipsError("The source video is missing.")
     duration = float(meta.get("duration") or 0)
     base, lang = base_words(project)
+    # Each speaker turn can use a different language in an automatic transcript.
+    asr_lang = None if project.transcript_path.is_file() and project.load_transcript().get("request", {}).get("language") == "auto" else lang
     if not base and not project.transcript_path.is_file():
         raise SharkyClipsError("Transcribe the video first.")
     ranges = whole_ranges(duration) if whole else clip_ranges(project, duration)
@@ -332,7 +337,7 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
                 seg = x[i0:i1]
                 if len(seg) < E.SR * 0.2:
                     continue
-                segs = eng.asr(E.level(seg), lang)
+                segs = eng.asr(E.level(seg), asr_lang)
                 readings[name] = clean_segments(segs, off + i0 / E.SR, p["s"] - 0.15, p["e"] + 0.15)
             in_turn = [dict(w) for w in base if p["s"] - 0.1 <= (w["start"] + w["end"]) / 2 <= p["e"] + 0.1]
             if mode == "separate":

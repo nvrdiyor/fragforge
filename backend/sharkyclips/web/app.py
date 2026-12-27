@@ -134,7 +134,7 @@ def submit_transcribe(project_id: str, language: str = "auto", force: bool = Fal
                                model=config.get("transcribe_model") or "auto", force=force)
         return {"language": t.get("language"), "words": t["stats"]["words"]}
 
-    then = (lambda _j: submit_highlights(project_id)) if chain else None
+    then = (lambda _j: submit_highlights(project_id, force=force)) if chain else None
     return jobs.submit("transcribe", "gpu", project_id, {"language": language, "force": force},
                        run, then)
 
@@ -272,12 +272,16 @@ def submit_import(source: str, mode: str, language: str, title: str,
             fullvideo.request(project, (extra or {}).get("full_upload"))
         except Exception:  # noqa: BLE001 - never stops the import
             pass
-        if not _playable(project) and not _proxy_path(project).is_file():
+        needs_proxy = not (extra or {}).get("easy") or (extra or {}).get("auto_watch")
+        if needs_proxy and not _playable(project) and not _proxy_path(project).is_file():
             submit_proxy(pid)
         if (project.load_meta().get("source") or {}).get("type") == "url":
             submit_chat(pid)  # runs alongside transcription
         if not project.transcript_path.is_file():
             submit_transcribe(pid, language)
+        elif ((language != "auto" or (extra or {}).get("easy"))
+              and project.load_transcript().get("request", {}).get("language") != language):
+            submit_transcribe(pid, language, force=True)
         elif not (project.dir / "highlights.json").is_file():
             submit_highlights(pid)
 
@@ -820,6 +824,10 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
             return submit_cover_burn(p["plan_key"], p["info"], job_id=keep_id, attempt=attempt)
         return None
     if kind == "montage":
+        if p.get("shorts"):
+            from .shorts_api import submit
+
+            return submit(pid, p["selection"], job_id=keep_id, attempt=attempt)
         return submit_montage(pid, p.get("clip_ids") or [], bool(p.get("intro", True)), bool(p.get("outro", True)),
                               bool(p.get("cards", True)), p.get("lang"), job_id=keep_id, attempt=attempt)
     if kind == "transcribe":
@@ -1594,7 +1602,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
         part.unlink(missing_ok=True)
         raise SharkyClipsError("The uploaded file is empty.")
     part.replace(dest)
-    extra = {"easy": True, "mode_auto": mode_auto} if easy else {}
+    extra = {"easy": True, "mode_auto": mode_auto, "full_upload": False} if easy else {}
     if full_upload is not None:
         extra["full_upload"] = bool(full_upload)
     return submit_import(str(dest), mode, language, name, cleanup=dest, extra=extra or None).to_dict()
@@ -2505,6 +2513,7 @@ def api_update_restart(request: Request) -> dict:
     return {"restarting": True}
 
 
+from .shorts_api import router as _shorts_router  # noqa: E402
 from .studio import router as _studio_router  # noqa: E402 - editing tools API (1.2.4)
 from .voices_api import router as _voices_router  # noqa: E402 - voices, bleeps, facecam picker (1.2.15)
 from .retention import router as _retention_router  # noqa: E402 - stories, A/B hooks, loops (1.2.5)
@@ -2525,6 +2534,7 @@ app.include_router(_studio_router)
 app.include_router(_voices_router)
 app.include_router(_retention_router)
 app.include_router(_publishing_router)
+app.include_router(_shorts_router)
 app.include_router(_easy_router)
 app.include_router(_live_router)
 app.include_router(_phone_router)

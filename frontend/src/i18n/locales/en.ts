@@ -1,6 +1,15 @@
 // Reference catalog. Every other locale must have the same keys (plural suffixes may differ:
 // _one/_two/_few/_many/_other follow Intl.PluralRules for that language).
 const en: Record<string, string> = {
+  "shorts.title": "Shorts preview",
+  "shorts.rating": "Moment rating",
+  "shorts.low": "Low · 0–39",
+  "shorts.medium": "Medium · 40–74",
+  "shorts.high": "High · 75–100",
+  "shorts.empty": "No moments match this rating. Try another filter.",
+  "shorts.render": "Render this selection",
+  "shorts.download": "Download Short",
+  "shorts.redo": "Transcribe again",
   "nav.library": "Projects",
   "nav.settings": "Settings",
   "theme.toggle": "Switch theme",

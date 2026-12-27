@@ -34,7 +34,7 @@ from .project import Project, read_json, write_json_atomic
 from .ui import console, fmt_time, time_progress
 
 CHUNK_SECONDS = 600.0
-TRANSCRIPT_VERSION = 1
+TRANSCRIPT_VERSION = 2
 ProgressFn = Callable[[float], None]
 
 
@@ -81,7 +81,7 @@ class FasterWhisperEngine:
         common = dict(language=language, task="transcribe", word_timestamps=True,
                       vad_filter=True, beam_size=self.plan.beam_size,
                       condition_on_previous_text=False,
-                      language_detection_segments=3)
+                      language_detection_segments=3, multilingual=language is None)
         if self.pipeline is not None:
             segments, info = self.pipeline.transcribe(samples, batch_size=self.plan.batch_size,
                                                       **common)
@@ -90,6 +90,9 @@ class FasterWhisperEngine:
                 samples, vad_parameters={"min_silence_duration_ms": 500}, **common)
         out = []
         for seg in segments:  # lazy generator: the real work happens here
+            if seg.no_speech_prob > 0.6 and seg.avg_logprob < -1.0:
+                on_progress(seg.end)
+                continue
             out.append({
                 "start": seg.start, "end": seg.end, "text": seg.text.strip(),
                 "avg_logprob": round(seg.avg_logprob, 4),
@@ -469,7 +472,7 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
     # Already done with the same settings?
     if project.transcript_path.is_file() and not force:
         old = project.load_transcript()
-        if (old.get("request", {}).get("language") == lang
+        if (old.get("version") == TRANSCRIPT_VERSION and old.get("request", {}).get("language") == lang
                 and old.get("request", {}).get("model") == model):
             console.print(f"[green]Already transcribed[/] ({old.get('model')}, "
                           f"language={old.get('language')}). Use --force to redo it.")
@@ -492,14 +495,12 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
         console.print(f"[yellow]{plan.warning}[/]")
     console.print(f"Backend: [bold]{plan.label}[/]  [dim]({plan.reason})[/]")
 
-    cache = project.cache_dir / "transcribe" / f"{plan.model}-{lang}"
+    cache = project.cache_dir / "transcribe" / f"v{TRANSCRIPT_VERSION}-{plan.model}-{lang}"
     if force and cache.exists():
         shutil.rmtree(cache)
     cache.mkdir(parents=True, exist_ok=True)
     chunks = _load_chunk_plan(cache, project.audio_path, duration)
-    state_file = cache / "state.json"
-    state = read_json(state_file) if state_file.is_file() else {}
-    locked = lang if lang != languages.AUTO else state.get("language")
+    locked = None if lang == languages.AUTO else lang
 
     chain = fallback_chain(plan, hw)
     chain_idx = 0
@@ -561,11 +562,6 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
                     "segments": [_shift(s, c_start) for s in res.segments],
                 })
                 processed_audio += c_end - c_start
-                if locked is None and res.segments and res.language and (
-                        res.language_probability is None or res.language_probability >= 0.5):
-                    locked = res.language
-                    write_json_atomic(state_file, {"language": locked,
-                                                   "probability": res.language_probability})
                 prog.update(task, completed=c_end)
     finally:
         memory.release_current()  # model fully out of (GPU) memory before we return
@@ -597,6 +593,7 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
 def _assemble(project: Project, cache: Path, chunks: list, lang: str, model: str,
               locked: str | None, duration: float) -> dict:
     segments, models, votes = [], Counter(), Counter()
+    confidence, confidence_weight = Counter(), Counter()
     compute_seconds = 0.0
     last: dict = {}
     for i in range(len(chunks)):
@@ -608,10 +605,13 @@ def _assemble(project: Project, cache: Path, chunks: list, lang: str, model: str
             seg = {"id": len(segments), **seg}
             segments.append(seg)
             if data.get("language"):
-                votes[data["language"]] += len(seg["words"]) or 1
+                weight = len(seg["words"]) or 1
+                votes[data["language"]] += weight
+                if data.get("language_probability") is not None:
+                    confidence[data["language"]] += weight * data["language_probability"]
+                    confidence_weight[data["language"]] += weight
     language = locked or (votes.most_common(1)[0][0] if votes else None)
     reg = languages.from_whisper_code(language)
-    probs = [read_json(cache / "state.json").get("probability")] if (cache / "state.json").is_file() else []
     word_count = sum(len(s["words"]) for s in segments)
     return {
         "version": TRANSCRIPT_VERSION,
@@ -621,7 +621,7 @@ def _assemble(project: Project, cache: Path, chunks: list, lang: str, model: str
         "language_name": reg.english_name if reg else None,
         "language_native_name": reg.native_name if reg else None,
         "language_supported": reg is not None,
-        "language_probability": probs[0] if probs else None,
+        "language_probability": confidence[language] / confidence_weight[language] if confidence_weight[language] else None,
         "is_rtl": bool(reg and reg.is_rtl),
         "model": last.get("model"),
         "backend": last.get("backend"),

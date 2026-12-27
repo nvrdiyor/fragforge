@@ -1,4 +1,13 @@
 const ru: Record<string, string> = {
+  "shorts.title": "План Shorts",
+  "shorts.rating": "Рейтинг момента",
+  "shorts.low": "Низкий · 0–39",
+  "shorts.medium": "Средний · 40–74",
+  "shorts.high": "Высокий · 75–100",
+  "shorts.empty": "Нет моментов с таким рейтингом. Выберите другой фильтр.",
+  "shorts.render": "Собрать выбранные моменты",
+  "shorts.download": "Скачать Short",
+  "shorts.redo": "Распознать речь заново",
   "nav.library": "Проекты",
   "nav.settings": "Настройки",
   "theme.toggle": "Сменить тему",

@@ -96,6 +96,7 @@ def test_upload_needs_youtube_with_a_code(cfg):  # noqa: F811
 def test_full_easy_flow_render_download_edit_upload(yt, downloads, ui_cfg):  # noqa: F811
     config.update(publish_daily_limit=2, publish_times=["12:00", "18:00"], easy_open_folder=True)
     project = _project("pub-easy-flow", 3)
+    E.save(project, auto=True)  # watched projects still render their grid automatically
     with _client() as c:
         v = c.post(f"/api/easy/projects/{project.id}/prepare").json()
         assert len(v["queued"]) == 3 and v["easy"] is True
@@ -176,7 +177,7 @@ def test_ready_notice_after_the_last_render(yt, downloads):  # noqa: F811
 
     WE.install(A.jobs)  # the server does this at startup (tests skip the startup)
     project = _project("pub-easy-note", 2)
-    E.save(project, easy=True)
+    E.save(project, easy=True, auto=True)
     with _client() as c:
         before = E.notices()["last"]
         c.post(f"/api/easy/projects/{project.id}/more")  # queues the renders (pipeline idle)

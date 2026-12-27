@@ -1,5 +1,14 @@
 // Counts use the neutral "label: {n}" form, which reads correctly for every number in Arabic.
 const ar: Record<string, string> = {
+  "shorts.title": "معاينة المقاطع القصيرة",
+  "shorts.rating": "تقييم اللحظة",
+  "shorts.low": "منخفض · 0–39",
+  "shorts.medium": "متوسط · 40–74",
+  "shorts.high": "مرتفع · 75–100",
+  "shorts.empty": "لا توجد لحظات بهذا التقييم. اختر مرشحاً آخر.",
+  "shorts.render": "إنتاج اللحظات المحددة",
+  "shorts.download": "تنزيل المقطع",
+  "shorts.redo": "إعادة التعرف على الكلام",
   "nav.library": "المشاريع",
   "nav.settings": "الإعدادات",
   "theme.toggle": "تبديل المظهر",
